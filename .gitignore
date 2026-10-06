@@ -1,0 +1,10 @@
+# QGIS / SQLite side files
+*.gpkg-wal
+*.gpkg-shm
+*.qgz~
+*.qgs~
+# local-only working output
+gis/Team_Boeing_STL/_working/backup_*/
+gis/Team_Boeing_STL/_working/blender_shp/
+__pycache__/
+.DS_Store
