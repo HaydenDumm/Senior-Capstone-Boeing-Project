@@ -1,0 +1,26 @@
+KSTL RWY 30L P4R: station 1107 -> 1427 ft (OSM node/12697304439)
+KSTL RWY 30R P4R: station 1050 -> 1504 ft (OSM node/12697304440)
+KSTL RWY 12L P4R: station 1145 -> 1297 ft (OSM node/12697304441)
+KSTL RWY 06 P4R: station 973 -> 1181 ft (OSM node/12697304442)
+KSTL RWY 24 P4L: station 1011 -> 1149 ft (OSM node/12697304443)
+KSTL RWY 12R P4L: station 1355 -> 1472 ft (OSM node/12697304444)
+KSTL RWY 29 P4L: station 1393 -> 1215 ft (OSM node/12697304445)
+KSTL RWY 11 P4R: station 1278 -> 1509 ft (OSM node/12697304446)
+KSTL 06/24 side L (of 06): 32 OSM + 7 gap-fill, median offset 13.7 ft
+KSTL 06/24 side R (of 06): 35 OSM + 4 gap-fill, median offset 6.8 ft
+KSTL 11/29 side L (of 11): 30 OSM + 17 gap-fill, median offset 10.3 ft
+KSTL 11/29 side R (of 11): 47 OSM + 0 gap-fill, median offset 10.0 ft
+KSTL 12L/30R side L (of 12L): 42 OSM + 6 gap-fill, median offset 10.8 ft
+KSTL 12L/30R side R (of 12L): 40 OSM + 8 gap-fill, median offset 9.3 ft
+KSTL 12R/30L: edge-light line 36 ft outside marked edge -> outboard threshold/end lights on that side shifted 26 ft
+KSTL 12R/30L side L (of 12R): 46 OSM + 15 gap-fill, median offset 36.0 ft
+KSTL 12R/30L: edge-light line 34 ft outside marked edge -> outboard threshold/end lights on that side shifted 24 ft
+KSTL 12R/30L side R (of 12R): 40 OSM + 20 gap-fill, median offset 34.2 ft
+KSTL: edge lights 364 generated -> 389 (312 OSM, 0 OSM rwe not near a runway edge - ignored)
+KSTL: Taxiway_Lighting seeded with 2128 OSM edge lights (76% tagged with a taxiway ref, 0 on runway pavement)
+KSTL: draft taxiway surface rebuilt - 6 polygons, 175 acres (was 227 acres incl. runway/apron overlap), widths [75] ft
+KSUS: no OSM PAPI nodes - PAPI left nominal
+KSUS: draft taxiway surface rebuilt - 2 polygons, 46 acres (was 92 acres incl. runway/apron overlap), widths [35, 50] ft
+1H0 RWY 34 P4L: station 820 -> 1092 ft (OSM node/5284959576)
+1H0 RWY 16 P4L: station 763 -> 818 ft (OSM node/5284959577)
+1H0: draft taxiway surface rebuilt - 4 polygons, 11 acres (was 26 acres incl. runway/apron overlap), widths [35] ft
