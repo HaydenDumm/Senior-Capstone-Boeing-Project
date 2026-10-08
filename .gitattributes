@@ -1,0 +1,13 @@
+# Use consistent line endings for text on every platform.
+* text=auto eol=lf
+# GIS, Blender and image assets must never undergo text conversion.
+*.blend filter=lfs diff=lfs merge=lfs -text
+*.blend[0-9]* binary
+*.tif filter=lfs diff=lfs merge=lfs -text
+*.tiff filter=lfs diff=lfs merge=lfs -text
+*.gpkg binary
+*.npz filter=lfs diff=lfs merge=lfs -text
+*.qgz binary
+*.png binary
+*.jpg binary
+*.jpeg binary

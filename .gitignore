@@ -8,3 +8,7 @@ gis/Team_Boeing_STL/_working/backup_*/
 gis/Team_Boeing_STL/_working/blender_shp/
 __pycache__/
 .DS_Store
+
+# Blender recovery files stay local; keep the main .blend files in Git.
+*.blend[0-9]*
+blender/KSTL/backups/
