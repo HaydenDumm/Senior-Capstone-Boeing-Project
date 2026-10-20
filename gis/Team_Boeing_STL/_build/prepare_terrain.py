@@ -1,20 +1,31 @@
-"""Run with QGIS's Python (GDAL + NumPy) before build_kstl_terrain_blender.py."""
+"""Crop the USGS DEM to 10 x 10 km around an airfield and export the terrain every later step uses.
+
+Run with QGIS Python:  python-qgis prepare_terrain.py <ICAO>
+Writes _working/terrain/<ICAO>/:
+  <ICAO>_DEM_UTM15N_10m.tif       10 m DEM in UTM 15N (also shown in the QGIS project)
+  <ICAO>_terrain_data.npz         the same heights as an array
+  <ICAO>_terrain_metadata.json    origin, bounds and draped FAA runway outlines
+  <ICAO>_mesh_triangles.npz       20 m Blender terrain mesh, two triangles per grid square
+"""
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 from osgeo import gdal, osr
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from airfield import ROOT, parse_args  # noqa: E402
+
 gdal.UseExceptions()
 osr.UseExceptions()
-ROOT = Path(__file__).resolve().parent.parent
-ELEVATION = ROOT / "St_Louis/Data/Culture/Airfields_Boeing/KSTL/Elevation"
-OUT = ROOT / "_working/terrain/KSTL"
-OUT.mkdir(parents=True, exist_ok=True)
-sources = sorted(ELEVATION.glob("USGS*.tif"))
+args, field = parse_args(__doc__)
+field.work.mkdir(parents=True, exist_ok=True)
+# The 1/3 arc-second tile is stored once (under KSTL/Elevation) and covers all three airfields.
+sources = sorted({p.name: p for p in (ROOT / "St_Louis/Data/Culture/Airfields_Boeing").glob("*/Elevation/USGS*.tif")}.values())
 if not sources:
-    raise RuntimeError(f"No USGS elevation GeoTIFF found in {ELEVATION}")
-airport = json.loads((ROOT / "_build/adip.json").read_text(encoding="utf-8"))["STL"]
+    raise RuntimeError("No USGS elevation GeoTIFF found in any Airfields_Boeing/<ICAO>/Elevation folder")
+airport = field.adip()
 geographic = osr.SpatialReference()
 geographic.ImportFromEPSG(4326)
 projected = osr.SpatialReference()
@@ -25,7 +36,7 @@ transform = osr.CoordinateTransformation(geographic, projected)
 east, north, _ = transform.TransformPoint(airport["arpLongitude"], airport["arpLatitude"])
 origin_east, origin_north = round(east / 10) * 10, round(north / 10) * 10
 bounds = [origin_east - 5000, origin_north - 5000, origin_east + 5000, origin_north + 5000]
-dem_path = OUT / "KSTL_DEM_UTM15N_10m.tif"
+dem_path = field.working("DEM_UTM15N_10m.tif")
 dem = gdal.Warp(
     str(dem_path), [str(p) for p in sources], format="GTiff",
     dstSRS="EPSG:32615", outputBounds=bounds, xRes=10, yRes=10,
@@ -65,8 +76,19 @@ for runway in airport["runways"]:
             points.append([x-origin_east, y-origin_north, sample_height(x,y)-vertical_origin+1.0])
     runways.append({"name": runway["runwayIdentifier"], "points": points})
 
+# Blender mesh: every second DEM cell centre (20 m), split into triangles that later steps drape onto.
+mesh_heights = height[::2, ::2] - vertical_origin
+n = mesh_heights.shape[0]
+x = geotransform[0] + (np.arange(n)*2 + 0.5)*geotransform[1] - origin_east
+y = geotransform[3] + (np.arange(n)*2 + 0.5)*geotransform[5] - origin_north
+xx, yy = np.meshgrid(x, y)
+vertices = np.column_stack((xx.ravel(), yy.ravel(), mesh_heights.ravel())).astype(np.float32)
+index = np.arange(n*n).reshape(n, n)
+tl, bl, br, tr = index[:-1,:-1], index[1:,:-1], index[1:,1:], index[:-1,1:]
+triangles = np.stack((np.stack((tl,bl,br),-1), np.stack((tl,br,tr),-1)), axis=2).reshape(-1,3).astype(np.int32)
+
 metadata = {
-    "airport": "KSTL", "crs": "EPSG:32615", "horizontal_units": "metres",
+    "airport": field.icao, "crs": "EPSG:32615", "horizontal_units": "metres",
     "vertical_units": "metres", "vertical_datum": "NAVD88 (USGS 1/3 arc-second DEM specification)",
     "source_files": [str(p.relative_to(ROOT)) for p in sources],
     "crop_bounds_utm": bounds, "geotransform": list(geotransform),
@@ -76,9 +98,11 @@ metadata = {
     "elevation_min_metres": float(height.min()), "elevation_max_metres": float(height.max()),
     "runways": runways,
 }
-np.savez_compressed(OUT / "KSTL_terrain_data.npz", height=height)
-(OUT / "KSTL_terrain_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
+np.savez_compressed(field.working("terrain_data.npz"), height=height)
+np.savez_compressed(field.working("mesh_triangles.npz"), vertices=vertices, triangles=triangles)
+field.working("terrain_metadata.json").write_text(json.dumps(metadata, indent=2), encoding="utf-8")
 dem.FlushCache()
 dem = None
 print(json.dumps({k:v for k,v in metadata.items() if k != "runways"}, indent=2))
 print("Runway references:", [r["name"] for r in runways])
+print("Mesh:", len(vertices), "vertices,", len(triangles), "triangles")

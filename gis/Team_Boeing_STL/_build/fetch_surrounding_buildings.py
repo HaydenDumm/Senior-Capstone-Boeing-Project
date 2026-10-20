@@ -1,18 +1,23 @@
-"""Download public OSM building polygons for the existing terrain crop.
+"""Download public OSM building polygons for an airfield's 10 km terrain crop.
 
-Run with QGIS Python. Raw response stays in the unverified OSM working folder.
+Run with QGIS Python after prepare_terrain.py:  python-qgis fetch_surrounding_buildings.py <ICAO>
+The raw response stays in the unverified OSM working folder and is reused on later runs.
 """
 import json
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
 
 from osgeo import osr
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from airfield import parse_args  # noqa: E402
+
 osr.UseExceptions()
-ROOT = Path(__file__).resolve().parent.parent
-meta = json.loads((ROOT / "_working/terrain/KSTL/KSTL_terrain_metadata.json").read_text(encoding="utf-8"))
-output = ROOT / "_working/OSM/KSTL/KSTL_OSM_Surrounding_Buildings.overpass.json"
+args, field = parse_args(__doc__)
+meta = json.loads(field.working("terrain_metadata.json").read_text(encoding="utf-8"))
+output = field.osm / f"{field.icao}_OSM_Surrounding_Buildings.overpass.json"
 if output.exists():
     cached = json.loads(output.read_text(encoding="utf-8"))
     if cached.get("elements") and not cached.get("remark"):
@@ -33,13 +38,14 @@ query = f'''[out:json][timeout:55];
 (way["building"]["building"!="no"]{bbox};
  relation["building"]["building"!="no"]["type"="multipolygon"]{bbox};);
 out body geom;'''
-(output.parent / "KSTL_OSM_Surrounding_Buildings.query.txt").write_text(query, encoding="utf-8")
+output.parent.mkdir(parents=True, exist_ok=True)
+(output.parent / f"{field.icao}_OSM_Surrounding_Buildings.query.txt").write_text(query, encoding="utf-8")
 errors = []
 for endpoint in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"):
     print("Downloading public building footprints from", endpoint, "for", bbox, flush=True)
     request = urllib.request.Request(endpoint,
         data=urllib.parse.urlencode({"data":query}).encode(),
-        headers={"User-Agent":"KSTL-Capstone-GIS/1.0","Content-Type":"application/x-www-form-urlencoded"})
+        headers={"User-Agent":"TeamBoeing-Capstone-GIS/1.0","Content-Type":"application/x-www-form-urlencoded"})
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             raw = response.read()
