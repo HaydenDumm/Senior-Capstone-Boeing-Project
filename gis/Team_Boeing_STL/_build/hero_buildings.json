@@ -15,7 +15,7 @@
     "CREVE COEUR",
     "AIRPORT"
    ],
-   "reference": "refrences/K1H0/main_building.png",
+   "reference": "references/K1H0/main_building.png",
    "buildings": [
     {
      "osm_id": "way/319978462",
@@ -278,7 +278,7 @@
     "cab_r": 5.6,
     "cab_top": 65.5
    },
-   "reference": "refrences/KSTL/kstl_close_view.png"
+   "reference": "references/KSTL/kstl_close_view.png"
   },
   {
    "slug": "KSTL_terminal_1",
@@ -297,7 +297,7 @@
    "gap": 3.0,
    "spring": 2.5,
    "power": 0.5,
-   "reference": "refrences/KSTL/kstl_close_view.png, kstl_far_view.png",
+   "reference": "references/KSTL/kstl_close_view.png, kstl_far_view.png",
    "levels_clear": 2.0
   },
   {

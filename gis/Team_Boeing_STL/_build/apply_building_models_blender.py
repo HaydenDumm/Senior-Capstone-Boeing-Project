@@ -18,10 +18,10 @@ parapets, rooftop units and dock doors. Everything else is seen only from the ai
 told apart, so it stays low-poly: house walls plus a plain roof (about 20 triangles), other buildings their
 extruded footprint.
 Roofs vary per building too: metal roofs (hangars, warehouses, industrial, canopies) take one of eight colours
-measured from the 1H0 reference photos (refrences/K1H0: dark grey to near-white galvanised, one tan, one rust
+measured from the 1H0 reference photos (references/K1H0: dark grey to near-white galvanised, one tan, one rust
 brown), flat roofs are white, grey or black membrane or gravel ballast, shingles one of eleven colours; each also gets
 a little brightness jitter and faint weathering streaks down the slope.
-Flat roofs on the airport are darker grey than their walls (from refrences/KSTL/kstl_birds_eye.png), including the
+Flat roofs on the airport are darker grey than their walls (from references/KSTL/kstl_birds_eye.png), including the
 roofs of terminals and concourses, which otherwise keep their own models.
 Colours vary per building from small palettes, so streets don't look cloned: each model carries a face attribute
 'building_random' (stable per OSM id) that the kit materials read, so it survives merge_buildings_blender.py. Shapes vary
@@ -229,7 +229,7 @@ def detailed_roof(name, texture, tile, mean, colours, salt, roughness, metallic=
 
 
 def metal_roof():
-    # Linear colours of the roof clusters in refrences/K1H0 (far_out_view.png, fly_in.png), haze removed, plus the
+    # Linear colours of the roof clusters in references/K1H0 (far_out_view.png, fly_in.png), haze removed, plus the
     # tan and rust-brown roofs that appear among the T-hangars.
     return detailed_roof("Kit - metal roof (CC0 CorrugatedSteel005)", "CorrugatedSteel005", 1.5, 0.26,
                          [(0.11, 0.125, 0.13), (0.16, 0.18, 0.185), (0.20, 0.225, 0.235), (0.30, 0.33, 0.34),
@@ -239,7 +239,7 @@ def metal_roof():
 
 def airport_roof():
     # Flat airport roofs are darker than their walls: dark greys measured on the terminal and concourse roofs in
-    # refrences/KSTL/kstl_birds_eye.png (linear 0.11-0.19).
+    # references/KSTL/kstl_birds_eye.png (linear 0.11-0.19).
     return detailed_roof("Kit - airport flat roof (CC0 Gravel023)", "Gravel023", 2.0, 0.68,
                          [(0.11, 0.12, 0.135), (0.14, 0.15, 0.16), (0.165, 0.17, 0.175), (0.18, 0.19, 0.19),
                           (0.125, 0.13, 0.13)], 5.3, 0.85, normal=False)

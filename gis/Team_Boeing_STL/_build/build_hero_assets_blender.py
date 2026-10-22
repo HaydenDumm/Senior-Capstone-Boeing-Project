@@ -15,7 +15,7 @@ Builders (dimensions from the footprint's minimum rectangle and the lidar):
                 high: also a part-open door showing a simple interior (floor, trusses), gutters with downspouts
                 down the wall corners, ridge vents, skylight strips, windows, wall lights, bollards and a sign.
   shade_hangar  open-front aircraft shade: flat roof on a back wall, end walls and front columns, one bay per spec bay.
-  terminal      two-storey metal-sided airport office, as photographed at 1H0 (refrences/K1H0/main_building.png):
+  terminal      two-storey metal-sided airport office, as photographed at 1H0 (references/K1H0/main_building.png):
                 vertical-rib siding, white-trimmed single-hung windows on both floors, raised two-line lettering on
                 the entrance gable, a white glazed door with the office sign beside it, gutters, condensers, lights.
   ramp_hangar   large hangar with its doors along the +X face (the side facing the ramp): roof shape (flat, or a
@@ -26,14 +26,14 @@ Builders (dimensions from the footprint's minimum rectangle and the lidar):
                 face. "fabric": white membrane over steel ribs on a concrete curb; "metal": ribbed metal on walls.
   fire_station  airport fire station: apparatus hall with drive-through sectional doors on both sides and a lower
                 quarters block (split from the lidar), brick with metal coping, painted roof number, aprons.
-  control_tower the KSTL tower (refrences/KSTL/kstl_close_view.png): faceted precast shaft that narrows then flares,
+  control_tower the KSTL tower (references/KSTL/kstl_close_view.png): faceted precast shaft that narrows then flares,
                 a wide level with a window band, a slim neck, the cab with outward-leaning glass, roof antennas.
-  vaulted_terminal  KSTL Terminal 1 (refrences/KSTL): a row of groin-vault shells (standing-seam metal, concrete
+  vaulted_terminal  KSTL Terminal 1 (references/KSTL): a row of groin-vault shells (standing-seam metal, concrete
                 edges) on corner piers with glazed arches, on lower building masses from the lidar levels.
   concourse_terminal  terminal hall with a curved roof falling from the landside (fitted to the lidar), skylight
                 strips, a glazed landside front with a canopy, precast walls elsewhere.
   flat_building lidar-levelled flat-roofed building: each roof level extruded, parapets, window bands, rooftop units.
-Colours follow the reference photos (refrences/<ICAO>) where there are any, else the imagery: roof_rgb from NAIP.
+Colours follow the reference photos (references/<ICAO>) where there are any, else the imagery: roof_rgb from NAIP.
 Textures are the CC0 sets in blender/textures/ambientcg, referenced relative to the asset file. Re-running rebuilds
 the asset files (hand edits to them are lost); pass --keep to leave existing asset files alone.
 """
