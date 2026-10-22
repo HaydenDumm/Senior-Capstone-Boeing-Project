@@ -55,7 +55,7 @@ for record,line in centre_source:
     guide_shapes.append(clipped.buffer(0.09).intersection(paving))
 guides = unary_union(guide_shapes)
 assert guides.difference(paving).area < 0.001
-guide_geometry = terrain.drape(guides,0.145) if guides.area > 0 else None
+guide_geometry = {**terrain.drape(guides,0.115),"lift":0.115} if guides.area > 0 else None   # 1.5 cm above the pavement
 boundaries = []
 for record,geom in boundary_source:
     paths = []

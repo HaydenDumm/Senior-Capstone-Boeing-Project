@@ -46,7 +46,8 @@ def layer_collection(name, parent=None):
 
 
 def is_building(obj):
-    return obj.type == "MESH" and obj.get("osm_id") and obj.get("height_metres") is not None
+    # Buildings replaced by a hero model (place_hero_buildings_blender.py) stay out of the merged copies.
+    return obj.type == "MESH" and obj.get("osm_id") and obj.get("height_metres") is not None and not obj.get("hero")
 
 
 merged = bpy.data.collections.get("08_MERGED_BUILDINGS")

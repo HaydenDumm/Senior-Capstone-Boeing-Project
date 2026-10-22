@@ -11,11 +11,18 @@ the building's current height_metres, so re-running is safe (re-run it after app
   commercial, brick, office   Footprint walls (their facade texture), a parapet and rooftop HVAC units.
   warehouse, industrial       A low parapet, rooftop units and loading-dock doors along the longest wall.
   hangar      Rectangular hangars get an 8 degree gable roof and a large door on one gable end.
+  roof, carport (OSM building type) Open roofs: a 0.3 m roof slab on posts at the footprint's corners, no walls.
   glass (terminals), tower and parking structures are left as they are.
 Level of detail: only buildings on the airport (category "airport") get roof overhangs, front doors, chimneys,
 parapets, rooftop units and dock doors. Everything else is seen only from the air, where those details can't be
 told apart, so it stays low-poly: house walls plus a plain roof (about 20 triangles), other buildings their
 extruded footprint.
+Roofs vary per building too: metal roofs (hangars, warehouses, industrial, canopies) take one of eight colours
+measured from the 1H0 reference photos (references/K1H0: dark grey to near-white galvanised, one tan, one rust
+brown), flat roofs are white, grey or black membrane or gravel ballast, shingles one of eleven colours; each also gets
+a little brightness jitter and faint weathering streaks down the slope.
+Flat roofs on the airport are darker grey than their walls (from references/KSTL/kstl_birds_eye.png), including the
+roofs of terminals and concourses, which otherwise keep their own models.
 Colours vary per building from small palettes, so streets don't look cloned: each model carries a face attribute
 'building_random' (stable per OSM id) that the kit materials read, so it survives merge_buildings_blender.py. Shapes vary
 by a stable hash of the OSM id. Kit materials are named "Kit - ..."; image ones use the CC0 textures in
@@ -156,11 +163,101 @@ def siding():
     return mat
 
 
+def weathered(nodes, links, colour, uv, salt, jitter=0.12, streaks=0.15):
+    """Per-building brightness jitter (+-`jitter`) and faint streaks running down the roof slope (UV v)."""
+    info = nodes.new("ShaderNodeAttribute")
+    info.attribute_name = RANDOM
+    pick = math_node(nodes, links, "FRACT", math_node(nodes, links, "MULTIPLY", info.outputs["Fac"], salt))
+    bright = nodes.new("ShaderNodeMapRange")
+    bright.inputs["To Min"].default_value = 1-jitter
+    bright.inputs["To Max"].default_value = 1+jitter
+    links.new(pick, bright.inputs["Value"])
+    stretch = nodes.new("ShaderNodeMapping")
+    stretch.inputs["Scale"].default_value = (2.0, 0.12, 1.0)   # long along the slope, narrow across it
+    links.new(uv.outputs["UV"], stretch.inputs["Vector"])
+    streak = nodes.new("ShaderNodeTexNoise")
+    streak.inputs["Detail"].default_value = 3.0
+    links.new(stretch.outputs["Vector"], streak.inputs["Vector"])
+    stain = nodes.new("ShaderNodeMapRange")
+    stain.inputs["From Min"].default_value = 0.45
+    stain.inputs["From Max"].default_value = 0.7
+    stain.inputs["To Min"].default_value = 1.0
+    stain.inputs["To Max"].default_value = 1-streaks
+    links.new(streak.outputs["Fac"], stain.inputs["Value"])
+    value = nodes.new("ShaderNodeHueSaturation")
+    links.new(math_node(nodes, links, "MULTIPLY", bright.outputs["Result"], stain.outputs["Result"]), value.inputs["Value"])
+    links.new(colour, value.inputs["Color"])
+    return value.outputs["Color"]
+
+
+def detailed_roof(name, texture, tile, mean, colours, salt, roughness, metallic=0.0, normal=True):
+    """A roof whose colour comes from `colours` per building, with the ambientCG texture (divided by its average,
+    `mean`) adding half its light and dark detail, weathering, and the texture's normal map."""
+    mat, nodes, links, shader = new_material(name, tile)
+    uv = nodes.new("ShaderNodeUVMap")
+    uv.uv_map = UV
+    folder = LIBRARY / texture
+    base = nodes.new("ShaderNodeTexImage")
+    base.image = image(next(folder.glob("*_Color.jpg")))
+    links.new(uv.outputs["UV"], base.inputs["Vector"])
+    relative = nodes.new("ShaderNodeVectorMath")
+    relative.operation = "SCALE"
+    relative.inputs["Scale"].default_value = 1/mean
+    links.new(base.outputs["Color"], relative.inputs[0])
+    detail = nodes.new("ShaderNodeMixRGB")
+    detail.inputs["Fac"].default_value = 0.5
+    detail.inputs["Color1"].default_value = (1, 1, 1, 1)
+    links.new(relative.outputs["Vector"], detail.inputs["Color2"])
+    tinted = nodes.new("ShaderNodeMixRGB")
+    tinted.blend_type = "MULTIPLY"
+    tinted.inputs["Fac"].default_value = 1.0
+    links.new(palette(nodes, links, colours, salt).outputs["Color"], tinted.inputs["Color1"])
+    links.new(detail.outputs["Color"], tinted.inputs["Color2"])
+    links.new(weathered(nodes, links, tinted.outputs["Color"], uv, salt*1.7), shader.inputs["Base Color"])
+    shader.inputs["Roughness"].default_value = roughness
+    shader.inputs["Metallic"].default_value = metallic
+    if normal:
+        node = nodes.new("ShaderNodeTexImage")
+        node.image = image(next(folder.glob("*_NormalGL.jpg")), False)
+        links.new(uv.outputs["UV"], node.inputs["Vector"])
+        normal_map = nodes.new("ShaderNodeNormalMap")
+        normal_map.uv_map = UV
+        links.new(node.outputs["Color"], normal_map.inputs["Color"])
+        links.new(normal_map.outputs["Normal"], shader.inputs["Normal"])
+    mat["source"] = f"ambientCG {texture} (CC0 1.0), colour per building: https://ambientcg.com/view?id={texture}"
+    return mat
+
+
+def metal_roof():
+    # Linear colours of the roof clusters in references/K1H0 (far_out_view.png, fly_in.png), haze removed, plus the
+    # tan and rust-brown roofs that appear among the T-hangars.
+    return detailed_roof("Kit - metal roof (CC0 CorrugatedSteel005)", "CorrugatedSteel005", 1.5, 0.26,
+                         [(0.11, 0.125, 0.13), (0.16, 0.18, 0.185), (0.20, 0.225, 0.235), (0.30, 0.33, 0.34),
+                          (0.42, 0.45, 0.47), (0.55, 0.58, 0.59), (0.40, 0.33, 0.22), (0.15, 0.11, 0.08)],
+                         2.3, 0.45, 0.35)
+
+
+def airport_roof():
+    # Flat airport roofs are darker than their walls: dark greys measured on the terminal and concourse roofs in
+    # references/KSTL/kstl_birds_eye.png (linear 0.11-0.19).
+    return detailed_roof("Kit - airport flat roof (CC0 Gravel023)", "Gravel023", 2.0, 0.68,
+                         [(0.11, 0.12, 0.135), (0.14, 0.15, 0.16), (0.165, 0.17, 0.175), (0.18, 0.19, 0.19),
+                          (0.125, 0.13, 0.13)], 5.3, 0.85, normal=False)
+
+
+def flat_roof():
+    # White and grey membrane, black rubber, grey and tan gravel ballast.
+    return detailed_roof("Kit - flat roof (CC0 Gravel023)", "Gravel023", 2.0, 0.68,
+                         [(0.62, 0.62, 0.6), (0.38, 0.38, 0.37), (0.035, 0.035, 0.035), (0.22, 0.22, 0.21),
+                          (0.30, 0.27, 0.22), (0.5, 0.5, 0.48)], 4.1, 0.9, normal=False)
+
+
 def shingles():
     mat, nodes, links, shader = new_material("Kit - asphalt shingles")
     uv, _ = uv_parts(nodes, links)
     colour = palette(nodes, links, [(0.10, 0.10, 0.10), (0.22, 0.22, 0.21), (0.20, 0.15, 0.11), (0.16, 0.18, 0.20),
-                                    (0.28, 0.27, 0.25), (0.14, 0.12, 0.10)], 3.7)
+                                    (0.28, 0.27, 0.25), (0.14, 0.12, 0.10), (0.30, 0.29, 0.27), (0.24, 0.16, 0.10),
+                                    (0.07, 0.07, 0.075), (0.20, 0.21, 0.18), (0.27, 0.12, 0.08)], 3.7)
     darker = nodes.new("ShaderNodeHueSaturation")
     darker.inputs["Value"].default_value = 0.75
     links.new(colour.outputs["Color"], darker.inputs["Color"])
@@ -175,7 +272,7 @@ def shingles():
     links.new(uv.outputs["UV"], brick.inputs["Vector"])
     links.new(colour.outputs["Color"], brick.inputs["Color1"])
     links.new(darker.outputs["Color"], brick.inputs["Color2"])
-    links.new(brick.outputs["Color"], shader.inputs["Base Color"])
+    links.new(weathered(nodes, links, brick.outputs["Color"], uv, 6.1), shader.inputs["Base Color"])
     bump = nodes.new("ShaderNodeBump")
     bump.inputs["Strength"].default_value = 0.4
     bump.inputs["Distance"].default_value = 0.01
@@ -288,6 +385,9 @@ KIT = {
     "stucco":add_windows(textured("Kit - stucco (CC0 PaintedPlaster017)", "PaintedPlaster017", 2.0,
                                   tints=[(1.0, 0.95, 0.85), (0.92, 0.86, 0.74), (0.85, 0.85, 0.82), (1.0, 0.97, 0.80)])),
     "shingles":shingles(),
+    "metal roof":metal_roof(),
+    "flat roof":flat_roof(),
+    "airport roof":airport_roof(),
     "trim":plain("Kit - white trim", (0.80, 0.80, 0.77), 0.5)[0],
     "door":plain("Kit - front door", (0.30, 0.06, 0.05), 0.4, colours=[
         (0.30, 0.06, 0.05), (0.05, 0.08, 0.18), (0.80, 0.80, 0.77), (0.20, 0.12, 0.07), (0.06, 0.15, 0.08)])[0],
@@ -421,7 +521,7 @@ def house(model, obj, record, rng):
     c, a, b = Vector((*centre, 0)), Vector((*axis, 0)), Vector((*normal, 0))
     corners = [c+a*su*hu+b*sv*hv for su, sv in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
     walls = model.prism([p+Z*bottom for p in corners], [p+Z*eave for p in corners], "wall", "wall", "wall")
-    detailed = obj.get("category") == "airport"
+    detailed = on_airport(obj)
     over, gable_over, thick = 0.45, 0.3, 0.15
     drop = over*math.tan(pitch)
     HV = hv+over
@@ -519,7 +619,7 @@ def flat(model, obj, record, rng, style):
         model.parts[tops[-1]] = "roof"
         model.parts[bm.faces.new([lower[i] for i in reversed(tri)])] = "wall"
     obj["roof_shape"] = "flat"
-    if obj.get("category") != "airport":
+    if not on_airport(obj):
         obj["parapet_metres"] = 0.0
         return True   # seen only from the air: the plain extruded footprint
     parapet = FLAT[style]
@@ -569,6 +669,29 @@ def flat(model, obj, record, rng, style):
     return True
 
 
+def canopy(model, obj, record):
+    """OSM building=roof or carport: a roof slab on posts (porches, carports, fuel canopies), open underneath."""
+    xy, roof, edges, bottom = footprint(record)
+    height = float(obj["height_metres"])
+    bm = model.bm
+    lower = [bm.verts.new((*p, height-0.3)) for p in xy]
+    upper = [bm.verts.new((*p, height)) for p in xy]
+    for i, j in edges:
+        model.parts[bm.faces.new([lower[i], lower[j], upper[j], upper[i]])] = "trim"   # fascia
+    for tri in roof:
+        model.parts[bm.faces.new([upper[i] for i in tri])] = "roof"
+        model.parts[bm.faces.new([lower[i] for i in reversed(tri)])] = "trim"           # soffit
+    centre = xy.mean(axis=0)
+    corners = xy[np.linspace(0, len(xy)-1, min(len(xy), 8)).astype(int)]
+    a, b = Vector((1, 0, 0)), Vector((0, 1, 0))
+    for corner in corners:
+        inward = centre-corner
+        post = corner+inward/max(np.linalg.norm(inward), 1e-6)*0.3
+        model.box(Vector((*post, (bottom+height-0.3)/2)), a, b, (0.1, 0.1, (height-0.3-bottom)/2), ("metal", "metal"))
+    obj["roof_shape"] = "canopy"
+    return True
+
+
 def finish(obj, model, materials):
     """Fix normals, assign material slots and per-corner UVs, then replace the object's mesh."""
     bm = model.bm
@@ -611,30 +734,41 @@ def finish(obj, model, materials):
     mesh.update()
 
 
+AIRPORT = {"05_AIRPORT_BUILDINGS", "Additional OSM airport buildings"}
+
+
+def on_airport(obj):
+    """Airport buildings: tagged so, or in the airport collections (scenes built before the tag existed)."""
+    return obj.get("category") == "airport" or any(c.name in AIRPORT for c in obj.users_collection)
+
+
 counts, skipped = {}, 0
 for obj in [o for o in bpy.data.objects if o.type == "MESH" and o.get("osm_id") and o.get("height_metres") is not None]:
     style = obj.get("texture_style")
     record = records.get((obj["osm_id"], obj.get("part", 0)))
     if style not in FLAT or record is None or obj.get("is_tower"):
+        if on_airport(obj) and style == "glass" and len(obj.data.materials) > 1:
+            obj.data.materials[1] = KIT["airport roof"]   # terminals and concourses keep their shape, darker roof
         skipped += 1
         continue
     rng = rng_for(obj)
-    # Facade and roof textures picked by apply_building_textures_blender.py; kept on re-runs in obj["facade"].
+    # Facade texture picked by apply_building_textures_blender.py; kept on re-runs in obj["facade"]. Roofs are kit.
     if "facade" not in obj:
         obj["facade"] = obj.data.materials[0].name if obj.data.materials else ""
-        obj["flat_roof"] = obj.data.materials[1].name if len(obj.data.materials) > 1 else ""
     facade = bpy.data.materials.get(obj["facade"])
-    flat_roof = bpy.data.materials.get(obj["flat_roof"]) or facade
     materials = {"trim":KIT["trim"], "door":KIT["door"], "chimney":KIT["brick"],
                  "metal":KIT["metal"], "cap":KIT["cap"], "dock":KIT["dock"], "hangar door":KIT["hangar door"],
-                 "wall":facade, "roof":flat_roof}
+                 "wall":facade, "roof":KIT["metal roof" if style in ("hangar", "warehouse", "industrial") else "flat roof"]}
     model = Model()
-    if style == "house":
+    if obj.get("building_type") in ("roof", "carport"):
+        materials["roof"] = KIT["metal roof"]
+        kind = "canopy" if canopy(model, obj, record) else None
+    elif style == "house":
         materials["wall"] = KIT[rng.choices(("siding", "brick", "stucco"), weights=(50, 35, 15))[0]]
         materials["roof"] = KIT["shingles"]
         kind = "house" if house(model, obj, record, rng) else None
         if kind is None:
-            materials["roof"] = bpy.data.materials.get("CC0 Gravel023") or flat_roof   # not clay tiles on a flat roof
+            materials["roof"] = KIT["flat roof"]   # not shingles on a flat roof
             model = Model()
             kind = "house (flat)" if flat(model, obj, record, rng, style) else None
     elif style == "hangar":
@@ -644,6 +778,8 @@ for obj in [o for o in bpy.data.objects if o.type == "MESH" and o.get("osm_id") 
             kind = "hangar (flat)" if flat(model, obj, record, rng, style) else None
     else:
         kind = style if flat(model, obj, record, rng, style) else None
+    if kind is not None and kind != "canopy" and on_airport(obj) and obj.get("roof_shape") == "flat":
+        materials["roof"] = KIT["airport roof"]
     if kind is None or any(m is None for m in materials.values()):
         model.bm.free()
         skipped += 1
