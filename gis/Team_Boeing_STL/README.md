@@ -9,7 +9,7 @@ GIS data and 3D scenes for three St. Louis airports: **Lambert (KSTL)**, **Spiri
 
 ## What's where
 
-- **`St_Louis/`**: the finished data for Boeing (runways, taxiways, lighting, navaids, the 15 NM gaming areas, elevation).
+- **`St_Louis/`**: the finished data for Boeing (runways, taxiways, lighting, navaids, the 15 NM gaming areas, elevation, and OpenStreetMap building footprints with heights).
 - **`St_Louis_Imagery/`**: aerial photos of each airport.
 - **`_build/`**: the scripts that create everything.
 - **`_working/`**: raw downloads and in-between files. Not part of the delivery.
