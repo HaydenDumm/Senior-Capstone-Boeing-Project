@@ -3,10 +3,12 @@
   "source_url": "https://www.openstreetmap.org/copyright",
   "osm_timestamp": "2026-10-19T21:44:47Z",
   "stats": {
+    "lidar_heights": 248,
     "aero_buildings": 12,
-    "height_placeholders": 110,
+    "osm_height_tags": 267,
     "downloaded_features": 672,
-    "surrounding_skipped": 541,
+    "surrounding_buildings": 541,
+    "height_placeholders": 384,
     "aero_layer_duplicates": 11,
     "airport_buildings": 98,
     "outside_terrain": 28,
@@ -14,6 +16,6 @@
     "runways": 2,
     "markings": 133,
     "designations": 4,
-    "include_surrounding": 0
+    "include_surrounding": 1
   }
 }

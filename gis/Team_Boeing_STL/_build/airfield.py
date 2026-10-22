@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT.parent.parent
 ADIP_KEYS = {"KSTL": "STL", "KSUS": "SUS", "1H0": "1H0"}
 UNPAVED = ("TURF", "GRAVEL", "DIRT", "WATER")
+# Land-cover class codes written by classify_landcover.py and textured by apply_ground_textures_blender.py.
+LANDCOVER = {1:"water", 2:"trees", 3:"grass", 4:"field", 5:"soil", 6:"asphalt", 7:"concrete", 8:"gravel"}
+# Typical paved width in metres of each OSM highway class (one carriageway for dual roads).
+ROAD_WIDTH = {"motorway":11, "trunk":10, "primary":9, "secondary":8, "tertiary":7, "unclassified":6, "residential":6,
+              "motorway_link":6, "trunk_link":6, "primary_link":6, "secondary_link":6, "tertiary_link":6,
+              "living_street":5, "service":4}
 
 
 class Airfield:

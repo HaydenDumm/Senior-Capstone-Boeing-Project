@@ -158,6 +158,8 @@ for obj in bpy.data.objects:
     # Buildings are the meshes with a height; aprons also carry an osm_id but are pavement.
     if obj.type != "MESH" or not obj.get("osm_id") or obj.get("height_metres") is None:
         continue
+    if obj.get("model"):
+        continue  # apply_building_models_blender.py owns its materials and UVs; it reads the style set here
     chosen = style(obj)
     wall, roof = (materials[t] for t in STYLES[chosen])
     texture(obj, wall, roof)
