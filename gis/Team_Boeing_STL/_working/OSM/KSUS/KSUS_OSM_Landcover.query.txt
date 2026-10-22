@@ -1,0 +1,12 @@
+[out:json][timeout:170];
+(
+  nwr["natural"~"^(water|wood|scrub|grassland|wetland|sand|bare_rock|heath)$"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  nwr["waterway"~"^(riverbank|river|stream|canal|ditch)$"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  nwr["landuse"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  nwr["leisure"~"^(park|golf_course|pitch|playground|track|garden|nature_reserve|stadium)$"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  nwr["golf"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  nwr["amenity"="parking"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  way["highway"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+  way["railway"~"^(rail|light_rail)$"](38.6159454,-90.7108969,38.7082948,-90.5931120);
+);
+out body geom;

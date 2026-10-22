@@ -1,0 +1,21 @@
+{
+  "source": "OpenStreetMap contributors (ODbL)",
+  "source_url": "https://www.openstreetmap.org/copyright",
+  "osm_timestamp": "2026-10-19T21:44:47Z",
+  "stats": {
+    "lidar_heights": 145,
+    "aero_buildings": 124,
+    "osm_height_tags": 146,
+    "downloaded_features": 3890,
+    "surrounding_buildings": 3442,
+    "height_placeholders": 3421,
+    "outside_terrain": 323,
+    "aero_layer_duplicates": 124,
+    "tiny_polygons": 1,
+    "airport_buildings": 1,
+    "runways": 2,
+    "markings": 36,
+    "designations": 2,
+    "include_surrounding": 1
+  }
+}

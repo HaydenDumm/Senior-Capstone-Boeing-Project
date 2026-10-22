@@ -1,0 +1,398 @@
+[
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7238_4289.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.4246599078435,
+   "maxX": -90.40693339334696,
+   "minY": 38.7231495545043,
+   "maxY": 38.737034758032166
+  },
+  "size": 42842233
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7238_4290.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.42417471265131,
+   "maxX": -90.40644464360868,
+   "minY": 38.73665334422533,
+   "maxY": 38.75053868504192
+  },
+  "size": 39255787
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7238_4292.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.42368919207603,
+   "maxX": -90.40595555426182,
+   "minY": 38.75015709720937,
+   "maxY": 38.76404258463262
+  },
+  "size": 38740395
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7238_4293.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.42320334588061,
+   "maxX": -90.40546613688731,
+   "minY": 38.76366081370376,
+   "maxY": 38.77754644779407
+  },
+  "size": 44693569
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7253_4289.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.40742181586542,
+   "maxX": -90.38969240192058,
+   "minY": 38.7227657850609,
+   "maxY": 38.736653334712585
+  },
+  "size": 36530859
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7253_4290.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.40693339302123,
+   "maxX": -90.38920039928561,
+   "minY": 38.7362693993524,
+   "maxY": 38.75015709695413
+  },
+  "size": 37185563
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7253_4292.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.40644463146052,
+   "maxX": -90.38870806734981,
+   "minY": 38.749772968091115,
+   "maxY": 38.76366080444593
+  },
+  "size": 35715681
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7253_4293.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.40595554243723,
+   "maxX": -90.38821540488829,
+   "minY": 38.763276491269465,
+   "maxY": 38.77716448444298
+  },
+  "size": 44392436
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7268_4289.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.39018406269118,
+   "maxX": -90.37245175104889,
+   "minY": 38.72237947767996,
+   "maxY": 38.736269390093184
+  },
+  "size": 49599884
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7268_4290.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.38969238977091,
+   "maxX": -90.37195649707206,
+   "minY": 38.735882906319986,
+   "maxY": 38.74977294982945
+  },
+  "size": 44371140
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7268_4292.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.38920038778957,
+   "maxX": -90.37146092213369,
+   "minY": 38.749386280594706,
+   "maxY": 38.76327648201006
+  },
+  "size": 39301465
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7268_4293.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.38870805552325,
+   "maxX": -90.37096501482812,
+   "minY": 38.762889627244824,
+   "maxY": 38.77677997762497
+  },
+  "size": 41991542
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7283_4289.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.3729466504853,
+   "maxX": -90.35521140940108,
+   "minY": 38.72199063173331,
+   "maxY": 38.7358828973177
+  },
+  "size": 44825839
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7283_4290.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.37245173922517,
+   "maxX": -90.35471292632307,
+   "minY": 38.73549387402262,
+   "maxY": 38.749386280594706
+  },
+  "size": 32854053
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7283_4292.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.37195649674179,
+   "maxX": -90.35421410928475,
+   "minY": 38.74899706161924,
+   "maxY": 38.76288961824262
+  },
+  "size": 35140340
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7283_4293.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.3714609218032,
+   "maxX": -90.35371495737742,
+   "minY": 38.762500221521826,
+   "maxY": 38.77639292825815
+  },
+  "size": 38361638
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7298_4289.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.35570954693819,
+   "maxX": -90.33797142478973,
+   "minY": 38.72159924840592,
+   "maxY": 38.73549386476026
+  },
+  "size": 42273970
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7298_4290.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.35521139757543,
+   "maxX": -90.33746969053189,
+   "minY": 38.735102302608404,
+   "maxY": 38.748997052356785
+  },
+  "size": 33022339
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7298_4292.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.35471291482749,
+   "maxX": -90.3369676309724,
+   "minY": 38.74860530231056,
+   "maxY": 38.76250021225928
+  },
+  "size": 39887428
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7298_4293.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.35421409745435,
+   "maxX": -90.33646523470718,
+   "minY": 38.7621082742488,
+   "maxY": 38.77600333545782
+  },
+  "size": 42234980
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7313_4289.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.33847280018013,
+   "maxX": -90.32073176490047,
+   "minY": 38.72120532706649,
+   "maxY": 38.73510229360638
+  },
+  "size": 42176866
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7313_4290.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.33797141296213,
+   "maxX": -90.32022680202714,
+   "minY": 38.73470819249001,
+   "maxY": 38.74860530231056
+  },
+  "size": 47084366
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7313_4292.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.3374696901973,
+   "maxX": -90.319721500863,
+   "minY": 38.74821100308155,
+   "maxY": 38.76210826524683
+  },
+  "size": 48904840
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7313_4293.laz",
+  "airfield": "KSTL",
+  "bbox": {
+   "minX": -90.33696763063756,
+   "maxX": -90.31921584898805,
+   "minY": 38.76171378557503,
+   "maxY": 38.77561120041135
+  },
+  "size": 46569427
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7013_4280.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.68588228205972,
+   "maxX": -90.66822092120003,
+   "minY": 38.64756224283626,
+   "maxY": 38.66141115989294
+  },
+  "size": 38893912
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7013_4281.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.68544744958284,
+   "maxX": -90.66778256519828,
+   "minY": 38.66106885286297,
+   "maxY": 38.674917916857545
+  },
+  "size": 41644665
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7028_4280.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.66865897111036,
+   "maxX": -90.6509946632913,
+   "minY": 38.64721755756505,
+   "maxY": 38.661068843629515
+  },
+  "size": 37024590
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7028_4281.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.6682209094236,
+   "maxX": -90.65055307612556,
+   "minY": 38.66072400203836,
+   "maxY": 38.674575436194885
+  },
+  "size": 31206490
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7043_4280.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.6514359421983,
+   "maxX": -90.6337686897928,
+   "minY": 38.64687033907225,
+   "maxY": 38.66072399280331
+  },
+  "size": 37549215
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7043_4281.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.65099465151293,
+   "maxX": -90.63332387167614,
+   "minY": 38.66037661677705,
+   "maxY": 38.67423041975377
+  },
+  "size": 29596165
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7058_4280.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.63421320896539,
+   "maxX": -90.61654303701837,
+   "minY": 38.64652058818689,
+   "maxY": 38.66037661677705
+  },
+  "size": 51262054
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7058_4281.laz",
+  "airfield": "KSUS",
+  "bbox": {
+   "minX": -90.63376868949635,
+   "maxX": -90.61609498847046,
+   "minY": 38.66002669790845,
+   "maxY": 38.67388286789296
+  },
+  "size": 37666023
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7148_4287.laz",
+  "airfield": "1H0",
+  "bbox": {
+   "minX": -90.52856058823846,
+   "maxX": -90.51085514446179,
+   "minY": 38.711893955881294,
+   "maxY": 38.72576484996948
+  },
+  "size": 39720254
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7148_4289.laz",
+  "airfield": "1H0",
+  "bbox": {
+   "minX": -90.52809514302186,
+   "maxX": -90.51038614656888,
+   "minY": 38.72539886093722,
+   "maxY": 38.73926990361544
+  },
+  "size": 35485869
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7163_4287.laz",
+  "airfield": "1H0",
+  "bbox": {
+   "minX": -90.51132381592336,
+   "maxX": -90.49361547139948,
+   "minY": 38.71152559570592,
+   "maxY": 38.725398851689114
+  },
+  "size": 28582771
+ },
+ {
+  "url": "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/MO_Saint_Louis_Lidar_2017_B17/MO_StLouis_2017/LAZ/USGS_LPC_MO_Saint_Louis_Lidar_2017_B17_7163_4289.laz",
+  "airfield": "1H0",
+  "bbox": {
+   "minX": -90.51085514414923,
+   "maxX": -90.49314323351999,
+   "minY": 38.72503032394985,
+   "maxY": 38.73890372991899
+  },
+  "size": 26128619
+ }
+]

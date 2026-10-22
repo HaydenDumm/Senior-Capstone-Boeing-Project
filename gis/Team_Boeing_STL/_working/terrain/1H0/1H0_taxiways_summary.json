@@ -1,0 +1,14 @@
+{
+  "draft_taxiway_polygons": 4,
+  "apron_polygons": 2,
+  "centerline_features": 46,
+  "boundary_features": 1,
+  "skipped_fully_covered": 0,
+  "taxiway_area_m2": 44822.049674241614,
+  "apron_area_m2": 14219.551865222908,
+  "pavement_triangles": 1874,
+  "all_drafts_unverified": true,
+  "centerline_guides_are_nominal": true,
+  "runway_overlap_m2": 0.0,
+  "taxiway_apron_overlap_m2": 0.0
+}

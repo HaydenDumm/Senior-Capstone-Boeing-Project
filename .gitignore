@@ -1,14 +1,23 @@
 # QGIS / SQLite side files
 *.gpkg-wal
 *.gpkg-shm
+*.aux.xml
 *.qgz~
 *.qgs~
 # local-only working output
 gis/Team_Boeing_STL/_working/backup_*/
 gis/Team_Boeing_STL/_working/blender_shp/
+# USGS lidar tiles are large and public; re-download them from _working/lidar/tiles.json.
+gis/Team_Boeing_STL/_working/lidar/*.laz
+gis/Team_Boeing_STL/_working/lidar/*.tif
+# Land-cover work in progress (re-creatable with fetch_naip/classify_landcover).
+gis/Team_Boeing_STL/_working/landcover/
+gis/Team_Boeing_STL/_working/terrain/*/ground/
+# Raw NAIP downloads; the mosaics in St_Louis_Imagery are the kept product.
+gis/Team_Boeing_STL/_working/imagery_cache/
 __pycache__/
 .DS_Store
 
 # Blender recovery files stay local; keep the main .blend files in Git.
 *.blend[0-9]*
-blender/KSTL/backups/
+blender/*/backups/

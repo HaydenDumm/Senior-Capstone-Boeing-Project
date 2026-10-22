@@ -1,0 +1,4 @@
+[out:json][timeout:55];
+(way["building"]["building"!="no"](38.6811114,-90.5674250,38.7735947,-90.4493609);
+ relation["building"]["building"!="no"]["type"="multipolygon"](38.6811114,-90.5674250,38.7735947,-90.4493609););
+out body geom;
