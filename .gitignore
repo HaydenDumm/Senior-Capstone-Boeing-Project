@@ -13,7 +13,7 @@ gis/Team_Boeing_STL/_working/lidar/*.tif
 # Land-cover work in progress (re-creatable with fetch_naip/classify_landcover).
 gis/Team_Boeing_STL/_working/landcover/
 gis/Team_Boeing_STL/_working/terrain/*/ground/
-# Raw NAIP downloads; the mosaics in St_Louis_Imagery are the kept product.
+# Raw NAIP downloads; the mosaics in St_Louis/Imagery are the kept product.
 gis/Team_Boeing_STL/_working/imagery_cache/
 __pycache__/
 .DS_Store
@@ -24,4 +24,4 @@ blender/*/backups/
 
 
 # Full USGS 1/3 arc-second elevation tile (450 MB, public). Download it with the link in the top-level README.
-gis/Team_Boeing_STL/St_Louis/Data/Culture/Airfields_Boeing/*/Elevation/USGS_13_*.tif
+gis/Team_Boeing_STL/St_Louis/Elevation/USGS_13_*.tif

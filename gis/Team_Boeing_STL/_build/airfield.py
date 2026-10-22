@@ -13,6 +13,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT.parent.parent
+# The delivery: one folder per airport for its own data, one folder for each kind of area-wide data.
+DELIVERY = ROOT / "St_Louis"
+AIRPORTS = DELIVERY / "Airports"      # <ICAO>/*.gpkg airfield layers, <ICAO>/Models
+ELEVATION = DELIVERY / "Elevation"    # USGS tile and the 10 m DEM of each airport's area
+IMAGERY = DELIVERY / "Imagery"        # NAIP mosaics
+OSM_DELIVERY = DELIVERY / "OSM"       # Buildings, Roads, Waterbodies
 ADIP_KEYS = {"KSTL": "STL", "KSUS": "SUS", "1H0": "1H0"}
 UNPAVED = ("TURF", "GRAVEL", "DIRT", "WATER")
 # Land-cover class codes written by classify_landcover.py and textured by apply_ground_textures_blender.py.
@@ -26,7 +32,7 @@ ROAD_WIDTH = {"motorway":11, "trunk":10, "primary":9, "secondary":8, "tertiary":
 class Airfield:
     def __init__(self, icao, work=None):
         self.icao = icao
-        self.vectors = ROOT / "St_Louis/Data/Culture/Airfields_Boeing" / icao / "Vectors"
+        self.vectors = AIRPORTS / icao
         self.osm = ROOT / "_working/OSM" / icao
         self.work = Path(work).resolve() if work else ROOT / "_working/terrain" / icao
 

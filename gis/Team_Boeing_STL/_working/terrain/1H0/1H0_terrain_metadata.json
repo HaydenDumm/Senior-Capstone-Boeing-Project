@@ -5,7 +5,7 @@
   "vertical_units": "metres",
   "vertical_datum": "NAVD88 (USGS 1/3 arc-second DEM specification)",
   "source_files": [
-    "St_Louis\\Data\\Culture\\Airfields_Boeing\\KSTL\\Elevation\\USGS_13_n39w091_20120601.tif"
+    "St_Louis/Elevation/USGS_13_n39w091_20120601.tif"
   ],
   "crop_bounds_utm": [
     711590,
