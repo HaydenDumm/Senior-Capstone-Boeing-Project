@@ -259,8 +259,9 @@ for runway in additions["runways"]:
     obj["placement_method"] = "FAA surveyed footprint intersected with terrain triangles; lift 0.10 m"
 for index,marking in enumerate(additions["markings"]):
     attrs = marking["attributes"]
-    surface(f"{attrs['rwy_id']} {attrs['mark_type']} {index:03d}",marking,marking_collection,
-            yellow if attrs["color"]=="YELLOW" else paint)
+    obj = surface(f"{attrs['rwy_id']} {attrs['mark_type']} {index:03d}",marking,marking_collection,
+                  yellow if attrs["color"]=="YELLOW" else paint)
+    obj["paint_lift"] = marking.get("lift",0.14)   # metres above the terrain; apply_ground_textures_blender.py reads it
 bvh = BVHTree.FromObject(terrain,bpy.context.evaluated_depsgraph_get())
 for designation in additions["designations"]:
     attrs = designation["attributes"]
@@ -286,7 +287,7 @@ for designation in additions["designations"]:
         for vertex,point in zip(lettering.vertices,xy):
             hit,_,_,_ = bvh.ray_cast(Vector((float(point[0]),float(point[1]),1000)),Vector((0,0,-1)))
             assert hit is not None
-            vertex.co = (float(point[0]),float(point[1]),hit.z+0.145)
+            vertex.co = (float(point[0]),float(point[1]),hit.z+0.115)
         name = text.name
         bpy.data.objects.remove(text,do_unlink=True)
         bpy.data.curves.remove(curve)
@@ -296,6 +297,7 @@ for designation in additions["designations"]:
         obj["method"] = "FAA designation point and runway direction; approximate generic lettering"
         obj["verified"] = 0
         obj["end_id"] = attrs["end_id"]
+        obj["paint_lift"] = 0.115
 
 # ---- Buildings: aeroway layer in 05, other OSM airport buildings in a subcollection, surroundings in 06
 wall = material("Buildings - light walls",(0.57,0.52,0.44))
@@ -353,6 +355,7 @@ for record in pavement["aprons"]:
 if pavement["centerline_guides"]:
     guide = surface("Taxiway yellow centerline guides [unverified]",pavement["centerline_guides"],guide_collection,guide_paint)
     guide["method"] = "OSM_CENTERLINE_VISUAL_GUIDE"
+    guide["paint_lift"] = pavement["centerline_guides"].get("lift",0.145)
     guide["description"] = "Nominal 0.18 m yellow ribbons clipped to taxiway/apron pavement; not surveyed paint."
 for record in pavement["centrelines"]:
     if not record["paths"]:

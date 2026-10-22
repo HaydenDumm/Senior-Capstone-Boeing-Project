@@ -1,0 +1,369 @@
+{
+ "_about": "Hand-specified hero building models (build_hero_assets_blender.py). Per spec: slug (asset file name), tier (medium or high), builder, the OSM buildings it replaces, and measurements. eave/rise/height are metres above the scene floor, from the USGS 2017 lidar; ridge says whether the roof ridge runs along the footprint's long or short side; *_faces are compass directions (N, NNE ... NW) checked on Esri World Imagery. roof is the roof colour (sRGB 0-1) sampled from the imagery. Per-building keys override the spec's.",
+ "1H0": [
+  {
+   "slug": "1H0_terminal",
+   "name": "Terminal 01",
+   "tier": "high",
+   "builder": "terminal",
+   "ridge": "short",
+   "eave": 5.9,
+   "rise": 0.7,
+   "entrance_faces": "SSE",
+   "airside_faces": "WSW",
+   "sign": [
+    "CREVE COEUR",
+    "AIRPORT"
+   ],
+   "reference": "refrences/K1H0/main_building.png",
+   "buildings": [
+    {
+     "osm_id": "way/319978462",
+     "roof": [
+      0.98,
+      0.98,
+      0.97
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "1H0_hangar_1",
+   "name": "Hangar 1",
+   "tier": "high",
+   "builder": "box_hangar",
+   "ridge": "long",
+   "eave": 6.3,
+   "rise": 1.0,
+   "door_faces": "WSW",
+   "open": 0.4,
+   "sign": "HANGAR 1",
+   "buildings": [
+    {
+     "osm_id": "way/546933885",
+     "roof": [
+      0.69,
+      0.71,
+      0.68
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "1H0_box_hangars",
+   "name": "Hangars 05-11",
+   "tier": "medium",
+   "builder": "box_hangar",
+   "ridge": "short",
+   "eave": 6.5,
+   "rise": 0.4,
+   "buildings": [
+    {
+     "osm_id": "way/546933891",
+     "door_faces": "W",
+     "roof": [
+      0.96,
+      0.97,
+      0.96
+     ]
+    },
+    {
+     "osm_id": "way/546933893",
+     "door_faces": "W",
+     "roof": [
+      0.8,
+      0.83,
+      0.82
+     ]
+    },
+    {
+     "osm_id": "way/546933895",
+     "door_faces": "W",
+     "roof": [
+      0.8,
+      0.83,
+      0.82
+     ]
+    },
+    {
+     "osm_id": "way/546933898",
+     "door_faces": "W",
+     "roof": [
+      0.79,
+      0.82,
+      0.82
+     ]
+    },
+    {
+     "osm_id": "way/546933902",
+     "door_faces": "E",
+     "roof": [
+      0.96,
+      0.97,
+      0.96
+     ]
+    },
+    {
+     "osm_id": "way/546933903",
+     "door_faces": "E",
+     "roof": [
+      0.84,
+      0.85,
+      0.84
+     ]
+    },
+    {
+     "osm_id": "way/546933906",
+     "door_faces": "E",
+     "roof": [
+      0.85,
+      0.86,
+      0.85
+     ]
+    }
+   ]
+  },
+  {
+   "slug": "1H0_shade_hangar",
+   "name": "Shade Hangar",
+   "tier": "medium",
+   "builder": "shade_hangar",
+   "ridge": "long",
+   "height": 4.2,
+   "open_faces": "NNW",
+   "bay": 13.2,
+   "buildings": [
+    {
+     "osm_id": "way/1303144677",
+     "roof": [
+      0.7,
+      0.72,
+      0.7
+     ]
+    }
+   ]
+  }
+ ],
+ "KSTL": [
+  {
+   "slug": "KSTL_flightline_hangar",
+   "name": "Boeing flight-line hangar",
+   "tier": "high",
+   "builder": "ramp_hangar",
+   "buildings": [
+    {
+     "osm_id": "way/176906069"
+    }
+   ],
+   "box_above": 14.0,
+   "door_faces": "WNW",
+   "open": 0.35
+  },
+  {
+   "slug": "KSTL_west_hangar",
+   "name": "Boeing west hangar",
+   "tier": "high",
+   "builder": "ramp_hangar",
+   "buildings": [
+    {
+     "osm_id": "trace/west_hangar",
+     "trace": [
+      1078,
+      371
+     ]
+    }
+   ],
+   "box_above": 6.0,
+   "door_faces": "ESE",
+   "open": 0.3
+  },
+  {
+   "slug": "KSTL_fabric_hangars",
+   "name": "Flight-line fabric hangars",
+   "tier": "high",
+   "builder": "arched_hangar",
+   "buildings": [
+    {
+     "osm_id": "trace/fabric_hangar_a",
+     "trace": [
+      1106,
+      482
+     ],
+     "door_faces": "S"
+    },
+    {
+     "osm_id": "trace/fabric_hangar_b",
+     "footprint": [
+      [
+       1171.8,
+       635.3
+      ],
+      [
+       1199.7,
+       635.3
+      ],
+      [
+       1199.7,
+       673.7
+      ],
+      [
+       1171.8,
+       673.7
+      ]
+     ],
+     "door_faces": "W"
+    },
+    {
+     "osm_id": "trace/fabric_hangar_c",
+     "trace": [
+      1255,
+      257
+     ],
+     "trace_above": 7.0,
+     "door_faces": "WNW",
+     "open": 0.3
+    },
+    {
+     "osm_id": "trace/fabric_hangar_d",
+     "trace": [
+      1243,
+      216
+     ],
+     "trace_above": 7.0,
+     "door_faces": "WNW"
+    },
+    {
+     "osm_id": "way/1024742799",
+     "door_faces": "W"
+    },
+    {
+     "osm_id": "way/1024742800",
+     "door_faces": "W"
+    }
+   ]
+  },
+  {
+   "slug": "KSTL_fire_station",
+   "name": "Fire station",
+   "tier": "high",
+   "builder": "fire_station",
+   "buildings": [
+    {
+     "osm_id": "way/384130591"
+    }
+   ],
+   "levels": 2,
+   "entrance_faces": "N",
+   "roof_number": "30"
+  },
+  {
+   "slug": "KSTL_tower",
+   "name": "Air traffic control tower",
+   "tier": "high",
+   "builder": "control_tower",
+   "buildings": [
+    {
+     "osm_id": "way/1024742758"
+    }
+   ],
+   "tower": {
+    "base_r": 7.5,
+    "waist_r": 6.7,
+    "waist_z": 40.0,
+    "shaft_top": 56.0,
+    "level_r": 10.2,
+    "level_top": 60.5,
+    "neck_r": 5.4,
+    "cab_z": 61.6,
+    "cab_r": 5.6,
+    "cab_top": 65.5
+   },
+   "reference": "refrences/KSTL/kstl_close_view.png"
+  },
+  {
+   "slug": "KSTL_terminal_1",
+   "name": "Terminal 1 main building",
+   "tier": "medium",
+   "builder": "vaulted_terminal",
+   "buildings": [
+    {
+     "osm_id": "way/25750752"
+    }
+   ],
+   "entrance_faces": "SW",
+   "peaks_above": 15.5,
+   "levels": 3,
+   "vaults": 4,
+   "gap": 3.0,
+   "spring": 2.5,
+   "power": 0.5,
+   "reference": "refrences/KSTL/kstl_close_view.png, kstl_far_view.png",
+   "levels_clear": 2.0
+  },
+  {
+   "slug": "KSTL_signature_hangars",
+   "name": "Signature Aviation hangars",
+   "tier": "medium",
+   "builder": "ramp_hangar",
+   "buildings": [
+    {
+     "osm_id": "way/176906065"
+    },
+    {
+     "osm_id": "way/176906067"
+    },
+    {
+     "osm_id": "way/176906070"
+    },
+    {
+     "osm_id": "way/1024742788",
+     "full": true,
+     "eave_m": 6.0,
+     "ridge_m": 7.2,
+     "ridge_parallel": true,
+     "note": "Extended after the 2017 lidar (current imagery shows one roof over the whole footprint)"
+    }
+   ],
+   "box_above": 0.8,
+   "door_faces": "SSW"
+  },
+  {
+   "slug": "KSTL_boeing_building",
+   "name": "Boeing building by the flight line",
+   "tier": "medium",
+   "builder": "flat_building",
+   "buildings": [
+    {
+     "osm_id": "way/384130599"
+    }
+   ],
+   "levels": 3,
+   "entrance_faces": "W"
+  },
+  {
+   "slug": "KSTL_terminal_2",
+   "name": "Terminal 2",
+   "tier": "medium",
+   "builder": "concourse_terminal",
+   "buildings": [
+    {
+     "osm_id": "way/1024742753"
+    }
+   ],
+   "entrance_faces": "SSW"
+  },
+  {
+   "slug": "KSTL_arched_hangar",
+   "name": "Arched-roof hangar",
+   "tier": "medium",
+   "builder": "arched_hangar",
+   "buildings": [
+    {
+     "osm_id": "way/1024742798"
+    }
+   ],
+   "door_faces": "ESE",
+   "material": "fabric"
+  }
+ ]
+}

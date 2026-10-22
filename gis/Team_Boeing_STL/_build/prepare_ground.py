@@ -7,13 +7,20 @@ Run with QGIS Python after classify_landcover.py:  python-qgis prepare_ground.py
    one-hot at 2 m, Gaussian-blurred (sigma 2 m) so classes fade into each other.
    Written to _working/terrain/<ICAO>/ground/ as <ICAO>_ground_weights_a.png (RGBA = water, trees, grass, field) and
    _b.png (soil, asphalt, concrete, gravel), with <ICAO>_ground_weights.json giving their extent in Blender metres.
-2. Roads. OSM highways at their typical width (airfield.ROAD_WIDTH; not driveways or parking aisles, which can't be
-   seen from the air) and 4 m of rail ballast become ribbons along their centre lines, simplified to 1 m: a vertex
-   pair every 20 m at terrain height, lifted 0.2 m so the straight spans stay above the ground, mitred at bends, two
-   triangles per step, and none where they cross runway/taxiway/apron pavement the scene already has. OSM parking
-   areas are cut by the terrain triangles instead (chopped into 200 m blocks first, so every test is small), so they
-   lie exactly on the terrain, lifted 0.08 m. Written as 2.5 km tiles <ICAO>_roads_r<row>_c<col>.npz: vertices, the
-   terrain's smooth normals at them, and one triangle array per kind (road, parking, rail).
+2. Roads, parking and rail. OSM highways (not driveways or parking aisles, which can't be seen from the air) are
+   joined into continuous centre lines per road (same class, name, lanes and direction), simplified to 0.5 m and
+   buffered with round joins and ends to their width: lanes x 3.5 m, at least airfield.ROAD_WIDTH. All roads are
+   unioned into one surface, so bends are smooth and junctions have no overlapping lips. OSM parking areas and rail
+   ballast (4 m) come next, each minus what came before and minus the runway/taxiway/apron pavement the scene
+   already has. Every surface is cut by the terrain triangles (chopped into 200 m blocks first, so every test is
+   small), so it lies exactly on the terrain, lifted 0.08 m: nothing clips and nothing floats.
+   Each road vertex also gets lane coordinates from its nearest centre line, for the painted markings: lane_u
+   (metres across, positive to the left of travel), lane_v (metres along), half_width, marked_half
+   (half the width of its 3.5 m lanes, centred; the rest is shoulder), style (0 unmarked, 1 two-way with a
+   centre line, 2 one-way) and junction (1 within 4 m of another road's surface, or on a triangle spanning two
+   roads).
+   Written as 2.5 km tiles <ICAO>_roads_r<row>_c<col>.npz: vertices, the terrain's smooth normals at them, those
+   lane arrays, and one triangle array per kind (road, parking, rail).
 """
 import json
 import sys
@@ -34,10 +41,13 @@ from terrain_mesh import TerrainMesh  # noqa: E402
 gdal.UseExceptions()
 TILES = 4
 BLOCKS = (3200, 800, 200)   # chopping passes in metres; each a multiple of the 20 m terrain grid
-LIFT = {1:0.20, 2:0.08, 3:0.18}   # ribbons span 20 m between terrain samples; roads ride over parking
+LIFT = 0.08
 KINDS = {1:"road", 2:"parking", 3:"rail"}
-STEP = 20.0                       # ribbon vertex spacing in metres (the terrain grid)
 MINOR = {"driveway", "parking_aisle", "drive-through"}   # service roads too small to see from the air
+LANE = 3.5                        # metres per lane
+# Lanes when OSM doesn't say (whole road for two-way, one carriageway for one-way); classes left out are unmarked.
+DEFAULT_LANES = {"motorway":2, "trunk":2, "primary":2, "secondary":2, "tertiary":2, "motorway_link":1, "trunk_link":1,
+                 "primary_link":1, "secondary_link":1, "tertiary_link":1}
 SIGMA = 1.0                 # weight blur in 2 m cells (2 m)
 args, field = parse_args(__doc__)
 terrain = TerrainMesh(field)
@@ -81,26 +91,51 @@ def local(geom):
 
 
 raw = json.loads((field.osm / f"{field.icao}_OSM_Landcover.overpass.json").read_text(encoding="utf-8"))
-lines, parking = [], []   # lines: (code, LineString, width)
+groups, rails, parking = {}, [], []
 for element in raw["elements"]:
     tags = element.get("tags", {})
     coords = [(p["lon"], p["lat"]) for p in element.get("geometry", [])]
     if element["type"] != "way" or len(coords) < 2:
         continue
-    if tags.get("highway") in ROAD_WIDTH and tags.get("area") != "yes" and tags.get("service") not in MINOR:
-        lines.append((1, local(LineString(coords)).simplify(1.0), ROAD_WIDTH[tags["highway"]]))
+    highway = tags.get("highway")
+    if highway in ROAD_WIDTH and tags.get("area") != "yes" and tags.get("service") not in MINOR:
+        oneway = tags.get("oneway") in ("yes", "1", "-1") or highway in ("motorway", "motorway_link")
+        line = local(LineString(coords[::-1] if tags.get("oneway") == "-1" else coords))
+        lanes = tags.get("lanes", "")
+        lanes = int(lanes) if lanes.isdigit() and 0 < int(lanes) < 12 else DEFAULT_LANES.get(highway, 0)
+        width = max(ROAD_WIDTH[highway], lanes*LANE)
+        style = 0 if highway not in DEFAULT_LANES else 2 if oneway else 1
+        key = (highway, tags.get("name", ""), lanes, width, style)
+        groups.setdefault(key, []).append(line)
     elif tags.get("railway") in ("rail", "light_rail"):
-        lines.append((3, local(LineString(coords)).simplify(1.0), 4.0))
+        rails.append(local(LineString(coords)).buffer(2.0, cap_style="flat"))
     elif tags.get("amenity") == "parking" and len(coords) >= 4 and coords[0] == coords[-1]:
         parking.append(shapely.make_valid(local(Polygon(coords))))
+# One continuous centre line per road, so lane markings run unbroken from junction to junction.
+road_lines, road_info = [], []
+for (highway, name, lanes, width, style), lines in groups.items():
+    merged = shapely.line_merge(shapely.union_all(lines)) if len(lines) > 1 else lines[0]
+    for line in shapely.get_parts(merged):
+        line = line.simplify(0.5)
+        if line.length > 1:
+            road_lines.append(line)
+            road_info.append((width/2, lanes*LANE/2, style))
+road_lines, road_info = np.array(road_lines), np.array(road_info, dtype=np.float64)
 pavement = [geom for name in ("Runways", "Taxiways", "Ramps_Aprons")
             for _, geom in terrain.features(field.vectors / f"{field.icao}_{name}.gpkg", ROOT)]
-airfield = shapely.intersection(shapely.union_all(pavement).buffer(0), terrain.domain) if pavement else Polygon()
-shapely.prepare(airfield)
-geom = shapely.intersection(shapely.union_all(parking), terrain.domain).difference(airfield)
-polygons = np.array([p for p in shapely.get_parts(geom) if p.geom_type == "Polygon" and p.area > 0.5])
-codes = np.full(len(polygons), 2)
-print(f"  parking: {shapely.area(polygons).sum()/1e4:.1f} ha", flush=True)
+taken = shapely.intersection(shapely.union_all(pavement).buffer(0), terrain.domain) if pavement else Polygon()
+surfaces = {"road":shapely.union_all(shapely.buffer(road_lines, road_info[:,0], quad_segs=4)),
+            "rail":shapely.union_all(rails), "parking":shapely.union_all(parking)}
+polygons, codes = [], []
+for code, kind in KINDS.items():   # roads first, then rail, then parking; nothing overlaps
+    geom = shapely.intersection(surfaces[kind], terrain.domain).difference(taken)
+    taken = shapely.union(taken, geom)
+    parts = [p for p in shapely.get_parts(geom) if p.geom_type == "Polygon" and p.area > 0.5]
+    polygons += parts
+    codes += [code]*len(parts)
+    print(f"  {kind}: {sum(p.area for p in parts)/1e4:.1f} ha", flush=True)
+polygons, codes = np.array(polygons), np.array(codes)
+print(f"  {len(road_lines)} road centre lines", flush=True)
 
 # ---- 3. Cut them by the terrain triangles
 with np.load(field.working("mesh_triangles.npz")) as data:
@@ -152,7 +187,7 @@ xy, parent, kinds = xy[~sliver], parent[~sliver], kinds[~sliver]
 a, b, c = (corners[parent, k] for k in range(3))
 inverse = np.linalg.inv(np.stack((b[:,:2]-a[:,:2], c[:,:2]-a[:,:2]), axis=2))
 w = np.einsum("kij,kvj->kvi", inverse, xy-a[:,None,:2])
-z = a[:,None,2]+w[...,0]*(b[:,None,2]-a[:,None,2])+w[...,1]*(c[:,None,2]-a[:,None,2])+LIFT[2]
+z = a[:,None,2]+w[...,0]*(b[:,None,2]-a[:,None,2])+w[...,1]*(c[:,None,2]-a[:,None,2])+LIFT
 cut_vertices = np.concatenate((xy, z[...,None]), axis=2)
 weights = np.concatenate((1-w.sum(axis=2, keepdims=True), w), axis=2)
 cut_normals = np.einsum("kvc,kcd->kvd", weights, normals[triangles[parent]])
@@ -161,62 +196,37 @@ cut_area = np.abs(twice_area[~sliver]).sum()/2
 assert abs(cut_area-shapely.area(polygons).sum())/shapely.area(polygons).sum() < 0.002, (cut_area, shapely.area(polygons).sum())
 
 
-# ---- 4. Roads and rail as ribbons
-def terrain_normals(xy):
-    """Smooth terrain normals from the height gradient over +-10 m (about the 20 m mesh's own smoothing)."""
-    lo, hi = np.asarray(terrain.domain.bounds[:2]), np.asarray(terrain.domain.bounds[2:])
-    def height(dx, dy):
-        q = np.clip(xy+(dx, dy), lo, hi)
-        return terrain.elevation(q[:,0], q[:,1])
-    gx, gy = (height(10, 0)-height(-10, 0))/20, (height(0, 10)-height(0, -10))/20
-    n = np.column_stack((-gx, -gy, np.ones(len(xy))))
-    return n/np.linalg.norm(n, axis=1, keepdims=True)
+# ---- 4. Lane coordinates for the painted markings
+road_tree = shapely.STRtree(road_lines)
 
 
-def ribbon(line, width, lift):
-    """Triangles (K, 3, 3) of a strip `width` wide along `line`, a vertex pair every STEP metres on the terrain."""
-    xy = np.asarray(line.coords)[:, :2]
-    points = [xy[0]]
-    for start, end in zip(xy[:-1], xy[1:]):
-        n = max(1, int(np.ceil(np.linalg.norm(end-start)/STEP)))
-        points.extend(start+(end-start)*t for t in np.arange(1, n+1)/n)
-    points = np.asarray(points)
-    points = points[np.r_[True, np.linalg.norm(np.diff(points, axis=0), axis=1) > 1e-3]]
-    if len(points) < 2:
-        return np.zeros((0, 3, 3))
-    along = np.diff(points, axis=0)
-    along /= np.linalg.norm(along, axis=1, keepdims=True)
-    side = np.column_stack((-along[:,1], along[:,0]))                 # to the left of travel
-    before, after = np.vstack((side[:1], side)), np.vstack((side, side[-1:]))
-    joint = before+after
-    length = np.linalg.norm(joint, axis=1, keepdims=True)
-    joint = np.where(length > 1e-6, joint/np.maximum(length, 1e-6), before)   # hairpins fall back to one side
-    miter = 1/np.maximum((joint*before).sum(axis=1), 0.5)                    # keep the width at bends, capped at 2x
-    offset = joint*(miter*width/2)[:, None]
-    left, right = points+offset, points-offset
-    middle = (points[:-1]+points[1:])/2
-    keep = ~shapely.contains_xy(airfield, middle[:,0], middle[:,1])        # the runways and aprons are already there
-    i = np.flatnonzero(keep)
-    quads = np.stack((left[i], right[i], right[i+1], left[i+1]), axis=1)    # counter-clockwise from above
-    tris = np.concatenate((quads[:, [0, 1, 2]], quads[:, [0, 2, 3]]))
-    z = terrain.elevation(tris[...,0].ravel(), tris[...,1].ravel()).reshape(tris.shape[:2])+lift
-    return np.concatenate((tris, z[...,None]), axis=2)
+def lane_attributes(xy):
+    """Per point: lane_u, lane_v, half_width, marked_half, style, junction, from the nearest road centre line."""
+    points = shapely.points(xy)
+    which = np.zeros(len(xy), dtype=np.int64)
+    found_in, found_line = road_tree.query_nearest(points, all_matches=False)
+    which[found_in] = found_line
+    lines = road_lines[which]
+    along = shapely.line_locate_point(lines, points)
+    length = shapely.length(lines)
+    foot = shapely.get_coordinates(shapely.line_interpolate_point(lines, along))
+    ahead = shapely.get_coordinates(shapely.line_interpolate_point(lines, np.minimum(along+0.5, length)))
+    behind = shapely.get_coordinates(shapely.line_interpolate_point(lines, np.maximum(along-0.5, 0)))
+    tangent = ahead-behind
+    tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-9)
+    offset = xy-foot
+    across = tangent[:,0]*offset[:,1]-tangent[:,1]*offset[:,0]
+    # Inside another road's surface (plus 4 m): a junction, where markings would cross each other.
+    junction = np.zeros(len(xy))
+    pairs_in, pairs_line = road_tree.query(points, predicate="dwithin", distance=road_info[:,0].max()+4)
+    other = pairs_line != which[pairs_in]
+    pairs_in, pairs_line = pairs_in[other], pairs_line[other]
+    close = shapely.distance(points[pairs_in], road_lines[pairs_line]) < road_info[pairs_line, 0]+4
+    junction[pairs_in[close]] = 1
+    info = road_info[which]
+    return {"lane_u":across, "lane_v":along, "half_width":info[:,0], "marked_half":info[:,1], "style":info[:,2],
+            "junction":junction, "which":which}
 
-
-inner = terrain.domain.buffer(-12)   # room for the widest half-road plus the normals' 10 m gradient
-strips, strip_kinds = [], []
-for code, line, width in lines:
-    for part in shapely.get_parts(shapely.intersection(line, inner)):
-        if part.geom_type == "LineString" and part.length > 0.5:
-            tris = ribbon(part, width, LIFT[code])
-            strips.append(tris)
-            strip_kinds.append(np.full(len(tris), code))
-strips = np.concatenate(strips) if strips else np.zeros((0, 3, 3))
-strip_normals = terrain_normals(strips.reshape(-1, 3)[:, :2]).reshape(strips.shape)
-print(f"  roads and rail: {len(lines)} lines, {len(strips)} ribbon triangles", flush=True)
-cut_vertices = np.concatenate((cut_vertices, strips))
-cut_normals = np.concatenate((cut_normals, strip_normals))
-kinds = np.concatenate([kinds]+strip_kinds).astype(np.int32)
 
 x0, y1 = vertices[:,0].min(), vertices[:,1].max()
 size = (vertices[:,0].max()-x0)/TILES+1e-6
@@ -236,6 +246,13 @@ for row in range(TILES):
         faces = merged.reshape(-1)[np.arange(len(points)).reshape(-1, 3)]
         distinct = (faces[:,0] != faces[:,1]) & (faces[:,1] != faces[:,2]) & (faces[:,0] != faces[:,2])
         arrays = {"vertices":points[first].astype(np.float32), "normals":point_normals[first].astype(np.float32)}
+        lanes = lane_attributes(points[first][:, :2].astype(np.float64))
+        # A triangle whose corners belong to different centre lines would blend two roads' lane positions.
+        which = lanes.pop("which")
+        mixed = faces[distinct & (kinds[sel] == 1)]
+        mixed = mixed[(which[mixed[:,0]] != which[mixed[:,1]]) | (which[mixed[:,1]] != which[mixed[:,2]])]
+        lanes["junction"][mixed.ravel()] = 1
+        arrays.update({key:value.astype(np.float32) for key, value in lanes.items()})
         for code, kind in KINDS.items():
             arrays[kind] = faces[distinct & (kinds[sel] == code)].astype(np.int32)
         np.savez_compressed(out / f"{field.icao}_roads_r{row}_c{col}.npz", **arrays)

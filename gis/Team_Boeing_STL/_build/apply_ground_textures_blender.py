@@ -8,13 +8,18 @@ into the .blend) say how much of each class (water, trees, grass, field, soil, a
 point. Natural classes are looked up through a ~4 m noise warp, so woods, fields and lawns meet along irregular
 edges; paved classes are looked up unwarped. Weights are sharpened (cubed) and normalised, then blend one tiling
 texture per class in plan metres (CC0 ambientCG; water and tree crowns procedural), each tinted to a muted palette.
+Repeats are hidden by hex-tile stochastic texturing (Heitz & Neyret 2018; Mikkelsen 2022): the plane is split into
+a triangle grid about two texture tiles across, each grid corner gets a random rotation and offset, and every point
+blends three samples, one per corner of its triangle, weighted towards the nearest corner.
 Roads: one mesh per 2.5 km tile in 01_TERRAIN / Roads, parking and rail, 0.08 m above the terrain.
+Airfield paint (04_MARKINGS: runway markings, designations, taxiway centre-line guides) is lowered to 1.5 cm above
+the pavement (once; each object records its height in "paint_lift") and gets the same worn paint: grit and patchy
+wear that let the pavement show through, and a fine speckle.
 Everything is matte (roughness ~0.9, low specular); water is dark and muddy with a soft sheen. Textures are referenced from
 blender/textures/ambientcg (relative paths). Re-run after prepare_ground.py: it replaces the ground material, the road
 meshes and the per-class ground tiles of earlier versions. Backs the .blend up first.
 """
 import json
-import math
 import shutil
 import sys
 from datetime import datetime, timezone
@@ -36,9 +41,14 @@ CLASSES = {"water":(None, 0, 1.0, 1.0, 0.6), "trees":("Grass004", 6.0, 1.0, 1.0,
            "grass":("Grass004", 2.0, 0.9, 0.8, 0.95), "field":("Ground037", 2.5, 0.82, 0.72, 0.95),
            "soil":("Ground072", 2.0, 0.78, 0.65, 0.95), "asphalt":("Asphalt033", 2.5, 0.95, 0.8, 0.9),
            "concrete":("Concrete034", 1.1, 0.55, 1.0, 0.9), "gravel":("Gravel043", 1.5, 0.85, 0.8, 0.95)}
-NATURAL = {"water", "trees", "grass", "field", "soil"}
 ROADS = {"road":("Asphalt033", 2.5, 0.72, 0.6), "parking":("Asphalt033", 2.5, 0.9, 0.6), "rail":("Gravel043", 1.5, 0.7, 0.7)}
 SPECULAR = 0.2
+HEX_CELL = 2.0    # stochastic-tiling grid size, in texture tiles
+LANE = 3.5        # metres per marked lane (prepare_ground.py)
+PAINT_LIFT = 0.115   # airfield paint height above the terrain: 1.5 cm over the 0.10 m pavement
+PAINT = {"Runway - white pavement paint":(0.78, 0.78, 0.76), "Runway - yellow pavement paint":(0.58, 0.42, 0.06),
+         "Taxiway - yellow centerline guide paint":(0.58, 0.42, 0.06)}
+LANE_ATTRIBUTES = ("lane_u", "lane_v", "half_width", "marked_half", "style", "junction")
 extent = json.loads((GROUND / f"{field.icao}_ground_weights.json").read_text(encoding="utf-8"))
 tiles = sorted(GROUND.glob(f"{field.icao}_roads_r*_c*.npz"))
 assert tiles, "Run prepare_ground.py first"
@@ -53,14 +63,22 @@ shutil.copy2(path, backup)
 
 # ---- Node helpers
 class Graph:
-    def __init__(self, name):
+    def __init__(self, name, in_place=False):
+        """A fresh material; with `in_place`, the existing one's nodes are rebuilt so objects keep using it."""
         existing = bpy.data.materials.get(name)
-        if existing:
-            bpy.data.materials.remove(existing)  # rebuild so changes to this script take effect
-        self.mat = bpy.data.materials.new(name)
-        self.mat.use_nodes = True
-        self.nodes, self.links = self.mat.node_tree.nodes, self.mat.node_tree.links
-        self.shader = self.nodes.get("Principled BSDF")
+        if existing and in_place:
+            self.mat = existing
+            self.mat.node_tree.nodes.clear()
+            self.nodes, self.links = self.mat.node_tree.nodes, self.mat.node_tree.links
+            self.shader = self.nodes.new("ShaderNodeBsdfPrincipled")
+            self.links.new(self.shader.outputs["BSDF"], self.nodes.new("ShaderNodeOutputMaterial").inputs["Surface"])
+        else:
+            if existing:
+                bpy.data.materials.remove(existing)  # rebuild so changes to this script take effect
+            self.mat = bpy.data.materials.new(name)
+            self.mat.use_nodes = True
+            self.nodes, self.links = self.mat.node_tree.nodes, self.mat.node_tree.links
+            self.shader = self.nodes.get("Principled BSDF")
         self.shader.inputs["Specular IOR Level"].default_value = SPECULAR
         self.position = self.node("ShaderNodeTexCoord").outputs["Object"]   # objects sit at the origin: plan metres
 
@@ -103,11 +121,20 @@ class Graph:
         self.links.new(vector, node.inputs["Vector"])
         return node
 
-    def texture(self, texture, tile, angle=0.0, offset=(0, 0)):
-        mapping = self.node("ShaderNodeMapping", Vector=self.position, Scale=(1/tile, 1/tile, 1/tile),
-                            Rotation=(0, 0, angle), Location=(*offset, 0))
-        folder = LIBRARY / texture
-        return self.image(next(folder.glob("*_Color.jpg")), mapping.outputs["Vector"]).outputs["Color"]
+    def texture(self, texture, tile):
+        """The texture's colour tiled every `tile` metres, without a visible repeat (hex-tile stochastic texturing)."""
+        hex_tiles = self.nodes.new("ShaderNodeGroup")
+        hex_tiles.node_tree = hex_tiling()
+        self.set(hex_tiles.inputs["Vector"], self.position)
+        hex_tiles.inputs["Cell"].default_value = tile*HEX_CELL
+        hex_tiles.inputs["Tile"].default_value = tile
+        file = next((LIBRARY / texture).glob("*_Color.jpg"))
+        colour = None
+        for k in (1, 2, 3):
+            sample = self.image(file, hex_tiles.outputs[f"UV{k}"]).outputs["Color"]
+            part = self.vector("SCALE", sample, scale=hex_tiles.outputs[f"W{k}"])
+            colour = part if colour is None else self.vector("ADD", colour, part)
+        return colour
 
     def tint(self, colour, value, saturation):
         return self.node("ShaderNodeHueSaturation", Color=colour, Value=value, Saturation=saturation).outputs["Color"]
@@ -117,6 +144,84 @@ class Graph:
         vary = self.node("ShaderNodeMapRange", Value=self.noise(self.position, metres, 4, 0.55).outputs["Fac"],
                          **{"From Min":0.35, "From Max":0.65, "To Min":1-amount, "To Max":1+amount})
         return self.tint(colour, vary.outputs["Result"], 1.0)
+
+
+def hex_tiling():
+    """Node group: three UVs and weights for hex-tile stochastic texturing of plan coordinates (shared by all)."""
+    group = bpy.data.node_groups.get("Ground - hex tiling")
+    if group is not None:
+        return group
+    group = bpy.data.node_groups.new("Ground - hex tiling", "ShaderNodeTree")
+    for name, kind in (("Vector", "NodeSocketVector"), ("Cell", "NodeSocketFloat"), ("Tile", "NodeSocketFloat")):
+        group.interface.new_socket(name, in_out="INPUT", socket_type=kind)
+    for k in (1, 2, 3):
+        group.interface.new_socket(f"UV{k}", in_out="OUTPUT", socket_type="NodeSocketVector")
+    for k in (1, 2, 3):
+        group.interface.new_socket(f"W{k}", in_out="OUTPUT", socket_type="NodeSocketFloat")
+    nodes, links = group.nodes, group.links
+    inputs, outputs = nodes.new("NodeGroupInput"), nodes.new("NodeGroupOutput")
+
+    def m(operation, a, b=None):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = operation
+        for i, value in enumerate((a, b)):
+            if isinstance(value, bpy.types.NodeSocket):
+                links.new(value, node.inputs[i])
+            elif value is not None:
+                node.inputs[i].default_value = value
+        return node.outputs[0]
+
+    def combine(x, y):
+        node = nodes.new("ShaderNodeCombineXYZ")
+        for axis, value in (("X", x), ("Y", y)):
+            if isinstance(value, bpy.types.NodeSocket):
+                links.new(value, node.inputs[axis])
+            else:
+                node.inputs[axis].default_value = value
+        return node.outputs["Vector"]
+
+    # Skew the plane onto a grid of equilateral triangles about `Cell` metres across (Heitz & Neyret's TriangleGrid).
+    split = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(inputs.outputs["Vector"], split.inputs["Vector"])
+    density = m("DIVIDE", 3.464, inputs.outputs["Cell"])
+    x, y = m("MULTIPLY", split.outputs["X"], density), m("MULTIPLY", split.outputs["Y"], density)
+    skew_x, skew_y = m("SUBTRACT", x, m("MULTIPLY", y, 0.57735)), m("MULTIPLY", y, 1.1547)
+    base_x, base_y = m("FLOOR", skew_x), m("FLOOR", skew_y)
+    fx, fy = m("SUBTRACT", skew_x, base_x), m("SUBTRACT", skew_y, base_y)
+    z = m("SUBTRACT", m("SUBTRACT", 1.0, fx), fy)
+    up = m("GREATER_THAN", z, 0.0)
+    down = m("SUBTRACT", 1.0, up)
+    corners = [(m("ADD", base_x, down), m("ADD", base_y, down)),
+               (m("ADD", base_x, down), m("ADD", base_y, up)),
+               (m("ADD", base_x, up), m("ADD", base_y, down))]
+    weights = [m("ABSOLUTE", z),
+               m("ADD", m("MULTIPLY", up, fy), m("MULTIPLY", down, m("SUBTRACT", 1.0, fy))),
+               m("ADD", m("MULTIPLY", up, fx), m("MULTIPLY", down, m("SUBTRACT", 1.0, fx)))]
+    # Each corner: a random rotation and offset of the texture. Weights cubed and normalised, so one sample dominates
+    # away from the corners' midpoints and the blend doesn't wash out the texture's contrast.
+    weights = [m("POWER", w, 3.0) for w in weights]
+    total = m("ADD", m("ADD", weights[0], weights[1]), weights[2])
+    for k, ((cx, cy), weight) in enumerate(zip(corners, weights), start=1):
+        noise = nodes.new("ShaderNodeTexWhiteNoise")
+        noise.noise_dimensions = "3D"
+        links.new(combine(cx, cy), noise.inputs["Vector"])
+        random = nodes.new("ShaderNodeSeparateColor")
+        links.new(noise.outputs["Color"], random.inputs["Color"])
+        rotate = nodes.new("ShaderNodeVectorRotate")
+        rotate.rotation_type = "Z_AXIS"
+        links.new(inputs.outputs["Vector"], rotate.inputs["Vector"])
+        links.new(m("MULTIPLY", random.outputs["Blue"], 6.2832), rotate.inputs["Angle"])
+        scale = nodes.new("ShaderNodeVectorMath")
+        scale.operation = "DIVIDE"
+        links.new(rotate.outputs["Vector"], scale.inputs[0])
+        links.new(combine(inputs.outputs["Tile"], inputs.outputs["Tile"]), scale.inputs[1])
+        shift = nodes.new("ShaderNodeVectorMath")
+        shift.operation = "ADD"
+        links.new(scale.outputs["Vector"], shift.inputs[0])
+        links.new(combine(random.outputs["Red"], random.outputs["Green"]), shift.inputs[1])
+        links.new(shift.outputs["Vector"], outputs.inputs[f"UV{k}"])
+        links.new(m("DIVIDE", weight, total), outputs.inputs[f"W{k}"])
+    return group
 
 
 def image(file, colour=True):
@@ -130,17 +235,12 @@ def image(file, colour=True):
 
 
 def class_colour(graph, cover):
-    """Each class's colour in plan metres; natural ones blend two rotated samples so the repeat doesn't show."""
+    """Each class's colour in plan metres, stochastically tiled so the repeat doesn't show."""
     texture, tile, value, saturation, _ = CLASSES[cover]
     if cover == "water":
         ripple = graph.noise(graph.position, 40, 3).outputs["Fac"]
         return graph.node("ShaderNodeMixRGB", Fac=ripple, Color1=(0.040, 0.050, 0.040, 1), Color2=(0.060, 0.068, 0.050, 1)).outputs["Color"]
     near = graph.texture(texture, tile)
-    if cover in NATURAL:
-        far = graph.texture(texture, tile*1.37, math.radians(37), (0.31, 0.17))
-        switch = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 25).outputs["Fac"],
-                            **{"From Min":0.42, "From Max":0.58})
-        near = graph.node("ShaderNodeMixRGB", Fac=switch.outputs["Result"], Color1=near, Color2=far).outputs["Color"]
     if cover == "trees":
         # Canopy from above: ~7 m crowns, lit in the middle and shadowed where they meet, with grass for detail.
         crowns = graph.node("ShaderNodeTexVoronoi", Vector=graph.position, Scale=1/7)
@@ -202,17 +302,92 @@ def ground_material():
 def road_material(kind):
     texture, tile, value, saturation = ROADS[kind]
     graph = Graph(f"Ground - {kind} (CC0 {texture})")
-    colour = graph.tint(graph.texture(texture, tile), value, saturation)
-    graph.set(graph.shader.inputs["Base Color"], graph.variation(colour, 80, 0.06))
+    grain = graph.texture(texture, tile)
+    colour = graph.variation(graph.tint(grain, value, saturation), 80, 0.06)
     graph.shader.inputs["Roughness"].default_value = 0.9
+    # The surface's own grain as a fine bump, so paint and asphalt share the same texture up close.
+    bump = graph.node("ShaderNodeBump", Strength=0.35, Distance=0.004,
+                      Height=graph.node("ShaderNodeRGBToBW", Color=grain).outputs["Val"])
+    graph.set(graph.shader.inputs["Normal"], bump.outputs["Normal"])
+    if kind == "road":
+        colour = lane_markings(graph, colour)
+    # Aggregate speckle over asphalt and paint alike (the asphalt photo is very even): +-15 % at a centimetre scale.
+    speckle = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 0.012, 2).outputs["Fac"],
+                         **{"From Min":0.35, "From Max":0.65, "To Min":0.85, "To Max":1.15}).outputs["Result"]
+    colour = graph.tint(colour, speckle, 1.0)
+    graph.set(graph.shader.inputs["Base Color"], colour)
     graph.mat["source"] = f"ambientCG {texture} (CC0 1.0): https://ambientcg.com/view?id={texture}"
     return graph.mat
+
+
+def lane_markings(graph, asphalt):
+    """US-style paint from the road meshes' lane attributes (prepare_ground.py): white edge lines just outside the
+    marked lanes, a double yellow centre line on two-way roads, a yellow left edge on one-way roads and dashed white
+    lane dividers (3 m dash, 9 m gap). Unmarked roads (style 0) and junctions get none.
+    The paint is part of the road surface, not a flat overlay: soft edges, fine grit and patchy wear let the asphalt
+    show through, the asphalt's own light and dark grain carries into the paint, and paint is a little less rough."""
+    m = graph.math
+    a = {}
+    for name in LANE_ATTRIBUTES:
+        node = graph.nodes.new("ShaderNodeAttribute")
+        node.attribute_name = name
+        a[name] = node.outputs["Fac"]
+    u, half = a["lane_u"], a["marked_half"]
+    across = m("ABSOLUTE", u)
+    marked = m("GREATER_THAN", a["style"], 0.5)
+    oneway = m("GREATER_THAN", a["style"], 1.5)
+    twoway = m("SUBTRACT", marked, oneway)
+
+    def stripe(distance, half_width):
+        """1 on a line `half_width` either side of `distance` = 0, fading over 2 cm at its edges."""
+        fade = graph.node("ShaderNodeMapRange", Value=m("ABSOLUTE", distance),
+                          **{"From Min":half_width-0.02, "From Max":half_width+0.02, "To Min":1.0, "To Max":0.0})
+        fade.interpolation_type = "SMOOTHSTEP"
+        return fade.outputs["Result"]
+
+    edge_at = m("MINIMUM", m("ADD", half, 0.15), m("SUBTRACT", a["half_width"], 0.25))
+    edge = m("MULTIPLY", stripe(m("SUBTRACT", across, edge_at), 0.075), marked)
+    left_edge = m("MULTIPLY", m("MULTIPLY", edge, oneway), m("GREATER_THAN", u, 0.0))
+    centre = m("MULTIPLY", stripe(m("SUBTRACT", across, 0.12), 0.06), twoway)
+    lanes = m("DIVIDE", m("ADD", u, half), LANE)
+    divider = stripe(m("MULTIPLY", m("SUBTRACT", m("FRACT", m("ADD", lanes, 0.5)), 0.5), LANE), 0.075)
+    dashed = m("LESS_THAN", m("FRACT", m("DIVIDE", a["lane_v"], 12.0)), 0.25)
+    inside = m("LESS_THAN", across, m("SUBTRACT", half, 0.5))
+    off_centre = m("MAXIMUM", oneway, m("GREATER_THAN", across, 0.5))   # two-way centres are the double yellow
+    divider = m("MULTIPLY", m("MULTIPLY", m("MULTIPLY", divider, dashed), m("MULTIPLY", inside, off_centre)), marked)
+    clear = m("SUBTRACT", 1.0, m("MINIMUM", a["junction"], 1.0))
+    # Wear: fine grit (a few cm) and broad patches (metres) where traffic has scrubbed the paint thin.
+    grit = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 0.05, 4, 0.7).outputs["Fac"],
+                      **{"From Min":0.4, "From Max":0.62, "To Min":0.2, "To Max":1.0}).outputs["Result"]
+    patches = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 4.0, 3).outputs["Fac"],
+                         **{"From Min":0.4, "From Max":0.6, "To Min":0.45, "To Max":1.0}).outputs["Result"]
+    paint = m("MULTIPLY", clear, m("MULTIPLY", grit, patches))
+    white = m("MULTIPLY", m("MINIMUM", m("ADD", m("SUBTRACT", edge, left_edge), divider), 1.0), paint)
+    yellow = m("MULTIPLY", m("MINIMUM", m("ADD", left_edge, centre), 1.0), paint)
+    # The asphalt's grain, relative to its average, carried into the paint colour.
+    grain = graph.vector("SCALE", asphalt, scale=1/0.05)
+    colour = graph.node("ShaderNodeMixRGB", Fac=white, Color1=asphalt, Color2=_multiply(graph, (0.58, 0.58, 0.56), grain)).outputs["Color"]
+    colour = graph.node("ShaderNodeMixRGB", Fac=yellow, Color1=colour, Color2=_multiply(graph, (0.58, 0.42, 0.06), grain)).outputs["Color"]
+    painted = m("MINIMUM", m("ADD", white, yellow), 1.0)
+    graph.set(graph.shader.inputs["Roughness"], m("SUBTRACT", 0.9, m("MULTIPLY", painted, 0.2)))
+    return colour
+
+
+def _multiply(graph, rgb, grain):
+    """Paint colour times the asphalt grain (60 %), so the surface's light and dark flecks show in it."""
+    node = graph.nodes.new("ShaderNodeMixRGB")
+    node.blend_type = "MULTIPLY"
+    node.inputs["Fac"].default_value = 0.6
+    node.inputs["Color1"].default_value = (*rgb, 1)
+    graph.links.new(grain, node.inputs["Color2"])
+    return node.outputs["Color"]
 
 
 def road_tile(file, target, materials):
     with np.load(file) as data:
         points, normals = data["vertices"], data["normals"]
         kinds = [(kind, data[kind]) for kind in ROADS if kind in data.files and len(data[kind])]
+        lanes = {name:data[name] for name in LANE_ATTRIBUTES}
     if not kinds:
         return 0
     faces = np.vstack([faces for _, faces in kinds])
@@ -225,13 +400,52 @@ def road_tile(file, target, materials):
     mesh.shade_smooth()
     # The terrain's own normals, one per vertex, so roads shade exactly like the ground under them.
     mesh.attributes.new("custom_normal", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", normals.ravel())
+    for name, values in lanes.items():   # lane coordinates for the painted markings
+        mesh.attributes.new(name, "FLOAT", "POINT").data.foreach_set("value", values)
     obj = bpy.data.objects.new(f"{field.icao} roads {file.stem.split('_roads_')[1]}", mesh)
     target.objects.link(obj)
     obj["source"] = f"OSM highways, parking and railways (prepare_ground.py): {file.name}"
     return len(faces)
 
 
+def airfield_paint():
+    """Worn paint for the airfield markings, 1.5 cm above the pavement; returns how many objects were lowered."""
+    for name, rgb in PAINT.items():
+        if bpy.data.materials.get(name) is None:
+            continue
+        graph = Graph(name, in_place=True)
+        grit = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 0.05, 4, 0.7).outputs["Fac"],
+                          **{"From Min":0.4, "From Max":0.62, "To Min":0.6, "To Max":1.0}).outputs["Result"]
+        patches = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 4.0, 3).outputs["Fac"],
+                             **{"From Min":0.4, "From Max":0.6, "To Min":0.8, "To Max":1.0}).outputs["Result"]
+        speckle = graph.node("ShaderNodeMapRange", Value=graph.noise(graph.position, 0.012, 2).outputs["Fac"],
+                             **{"From Min":0.35, "From Max":0.65, "To Min":0.85, "To Max":1.15}).outputs["Result"]
+        graph.set(graph.shader.inputs["Base Color"], graph.tint((*rgb, 1), speckle, 1.0))
+        graph.set(graph.shader.inputs["Alpha"], graph.math("MULTIPLY", grit, patches))   # worn spots show the pavement
+        graph.shader.inputs["Roughness"].default_value = 0.7
+        graph.mat.diffuse_color = (*rgb, 1)
+        graph.mat["source"] = "Worn pavement paint (apply_ground_textures_blender.py): grit, patches, speckle"
+    markings = bpy.data.collections.get("04_MARKINGS")
+    moved = 0
+    for obj in (markings.all_objects if markings else []):
+        if obj.type != "MESH":
+            continue
+        # Scenes built before paint heights were recorded: markings at 0.14 m, letters and guides at 0.145 m.
+        current = obj.get("paint_lift", 0.145 if obj.get("end_id") or "centerline guides" in obj.name else 0.14)
+        if abs(current-PAINT_LIFT) > 1e-4:
+            co = np.empty(len(obj.data.vertices)*3)
+            obj.data.vertices.foreach_get("co", co)
+            co[2::3] += PAINT_LIFT-current
+            obj.data.vertices.foreach_set("co", co)
+            obj.data.update()
+            moved += 1
+        obj["paint_lift"] = PAINT_LIFT
+    return moved
+
+
 # ---- Replace the earlier ground
+if bpy.data.node_groups.get("Ground - hex tiling"):
+    bpy.data.node_groups.remove(bpy.data.node_groups["Ground - hex tiling"])   # rebuild with this script's version
 for name in ("Ground by land cover", "Roads, parking and rail"):
     old = bpy.data.collections.get(name)
     if old is not None:
@@ -259,6 +473,7 @@ if roads is None:
     terrain.users_collection[0].children.link(roads)
 road_materials = {kind:road_material(kind) for kind in ROADS}
 road_triangles = sum(road_tile(file, roads, road_materials) for file in tiles)
+lowered = airfield_paint()
 for old in [m for m in bpy.data.materials if m.users == 0 and m.name.startswith("Ground - ")]:
     bpy.data.materials.remove(old)   # per-class materials of the earlier ground tiles
 roads["description"] = "OSM highways (typical widths), parking areas and rail ballast, draped 0.08 m above the terrain."
@@ -278,7 +493,7 @@ note.write(
 if path.stat().st_mtime_ns != original_time:
     raise RuntimeError("The .blend changed while updating; refusing to overwrite another edit")
 bpy.ops.wm.save_as_mainfile(filepath=str(path), relative_remap=True)
-print("SAVED", path, "BACKUP", backup, "ROAD TRIANGLES", road_triangles, flush=True)
+print("SAVED", path, "BACKUP", backup, "ROAD TRIANGLES", road_triangles, "PAINT LOWERED", lowered, flush=True)
 if args.preview:
     scene = bpy.context.scene
     Path(args.preview).mkdir(parents=True, exist_ok=True)

@@ -229,7 +229,8 @@ for record,poly in runway_source:
     covered = covered.union(poly)
     runways.append({"name":attrs["rwy_id"],"attributes":attrs,"axis":axis.tolist(),"across":across.tolist(),
                     "uv_origin":original.mean(axis=0).tolist(),**terrain.drape(surface,0.10)})
-markings = [{**record,**terrain.drape(poly,0.14)}
+# Paint sits 1.5 cm above the 0.10 m pavement: close enough not to look stuck on, clear of depth fighting.
+markings = [{**record,**terrain.drape(poly,0.115),"lift":0.115}
             for record,poly in terrain.features(field.vectors / f"{field.icao}_Runway_Markings.gpkg", ROOT)]
 designations = []
 airport_data = field.adip()
