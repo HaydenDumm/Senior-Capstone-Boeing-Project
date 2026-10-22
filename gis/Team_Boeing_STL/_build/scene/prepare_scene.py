@@ -21,7 +21,7 @@ from shapely.geometry import LineString, MultiPolygon, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import polygonize, unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, building_height, parse_args, runway_order  # noqa: E402
 from terrain_mesh import TerrainMesh, polygon_parts  # noqa: E402
 

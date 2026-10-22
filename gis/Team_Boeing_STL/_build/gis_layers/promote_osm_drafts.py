@@ -25,7 +25,7 @@ from pyproj import Transformer
 from shapely.geometry import LineString, MultiPoint, Point, shape
 from shapely.ops import transform, unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import parse_args  # noqa: E402
 from apply_osm_refinements import MAIN_RWY, OSM_SRC, TWY_WIDTH_FT  # noqa: E402
 

@@ -30,7 +30,7 @@ from scipy import ndimage
 from shapely.geometry import LineString, Polygon
 from shapely.ops import polygonize, transform, unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import LANDCOVER as CLASSES, ROAD_WIDTH, ROOT, UNPAVED, parse_args  # noqa: E402
 
 gdal.UseExceptions()
@@ -49,7 +49,7 @@ out_dir = ROOT / "_working/landcover"
 out_dir.mkdir(parents=True, exist_ok=True)
 
 # ---- 1. Spectral base
-rgb_path = sorted((ROOT / "St_Louis_Imagery/Data/Imagery").glob(f"{field.icao}_NAIP_*_1m.tif"))[-1]
+rgb_path = sorted((ROOT / "St_Louis/Imagery").glob(f"{field.icao}_NAIP_*_1m.tif"))[-1]
 nir_path = sorted(out_dir.glob(f"{field.icao}_NAIP_*_NIR_1m.tif"))[-1]
 rgb = gdal.Open(str(rgb_path)).ReadAsArray(buf_xsize=width, buf_ysize=height).astype(np.float32)
 nir = gdal.Open(str(nir_path)).ReadAsArray(buf_xsize=width, buf_ysize=height).astype(np.float32)

@@ -36,7 +36,7 @@ import shapely
 from osgeo import gdal, ogr
 from scipy import ndimage
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, parse_args  # noqa: E402
 from terrain_mesh import TerrainMesh  # noqa: E402
 
@@ -48,7 +48,7 @@ records = {b["osm_id"]:b for b in json.loads(field.working("scene_additions.json
 ox, oy = terrain.origin
 oz = terrain.meta["origin_elevation"]
 DSM = ROOT / "_working/lidar" / f"{field.icao}_DSM_1m.tif"
-NAIP = sorted((ROOT / "St_Louis_Imagery/Data/Imagery").glob(f"{field.icao}_NAIP_*_1m.tif"))[-1]
+NAIP = sorted((ROOT / "St_Louis/Imagery").glob(f"{field.icao}_NAIP_*_1m.tif"))[-1]
 
 
 def roof_colour(poly):

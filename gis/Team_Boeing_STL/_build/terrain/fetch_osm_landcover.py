@@ -12,7 +12,7 @@ from pathlib import Path
 
 from osgeo import osr
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import parse_args  # noqa: E402
 
 osr.UseExceptions()

@@ -19,7 +19,7 @@ git clone <this repository>
 
 If you already have a copy, run `git lfs pull` to download the large files.
 
-The full USGS elevation tile is too large to keep in the repository. If you need to rebuild the terrain, download it and save it as `gis/Team_Boeing_STL/St_Louis/Data/Culture/Airfields_Boeing/KSTL/Elevation/USGS_13_n39w091_20120601.tif`:
+The full USGS elevation tile is too large to keep in the repository. If you need to rebuild the terrain, download it and save it as `gis/Team_Boeing_STL/St_Louis/Elevation/USGS_13_n39w091_20120601.tif`:
 https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/13/TIFF/historical/n39w091/USGS_13_n39w091_20120601.tif
 
 ## Software

@@ -9,9 +9,8 @@ GIS data and 3D scenes for three St. Louis airports: **Lambert (KSTL)**, **Spiri
 
 ## What's where
 
-- **`St_Louis/`**: the finished data for Boeing (runways, taxiways, lighting, navaids, the 15 NM gaming areas, elevation, and OpenStreetMap building footprints with heights).
-- **`St_Louis_Imagery/`**: aerial photos of each airport.
-- **`_build/`**: the scripts that create everything.
+- **`St_Louis/`**: the finished data for Boeing. Each airport's own layers (runways, taxiways, lighting, markings, navaids, detailed building models) are in `St_Louis/Airports/<airport>/`; elevation, aerial imagery and OpenStreetMap buildings, roads and water each have one folder for the whole area. See `St_Louis/README.md`.
+- **`_build/`**: the scripts that create everything, grouped by job: `gis_layers`, `terrain`, `scene`, `buildings` and `hero_buildings`.
 - **`_working/`**: raw downloads and in-between files. Not part of the delivery.
 
 ## Where the data comes from

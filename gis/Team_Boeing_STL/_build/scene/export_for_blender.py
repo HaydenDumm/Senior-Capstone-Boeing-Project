@@ -18,16 +18,16 @@ try:
 except Exception:
     _p = ""
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 and Path(sys.argv[1]).is_dir() else \
-    (Path(_p).parent if _p else Path(__file__).resolve().parent.parent)
-AF = ROOT / "St_Louis" / "Data" / "Culture" / "Airfields_Boeing"
+    (Path(_p).parent if _p else Path(__file__).resolve().parents[2])
+AF = ROOT / "St_Louis" / "Airports"
 OUT = ROOT / "_working" / "blender_shp"
 
 n = 0
-for gpkg in sorted(AF.glob("*/Vectors/*.gpkg")):
+for gpkg in sorted(AF.glob("*/*.gpkg")):
     ds = ogr.Open(str(gpkg))
     if ds.GetLayer(0).GetFeatureCount() == 0:
         continue  # nothing to model yet
-    icao = gpkg.parent.parent.name
+    icao = gpkg.parent.name
     dst = OUT / icao / (gpkg.stem + ".shp")
     dst.parent.mkdir(parents=True, exist_ok=True)
     gdal.VectorTranslate(str(dst), str(gpkg), format="ESRI Shapefile", dstSRS="EPSG:32615",

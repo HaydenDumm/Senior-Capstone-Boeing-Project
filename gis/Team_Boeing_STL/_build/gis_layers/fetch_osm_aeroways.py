@@ -44,11 +44,11 @@ def project_root():
     p = QgsProject.instance().fileName()
     if p:
         return Path(p).parent
-    return Path(__file__).resolve().parent.parent
+    return Path(__file__).resolve().parents[2]
 
 
 def runway_bbox(root, icao, pad_deg=0.012):
-    f = root / "St_Louis" / "Data" / "Culture" / "Airfields_Boeing" / icao / "Vectors" / f"{icao}_Runways.gpkg"
+    f = root / "St_Louis" / "Airports" / icao / f"{icao}_Runways.gpkg"
     lay = QgsVectorLayer(f"{f}|layername={f.stem}", "rw", "ogr")
     e = lay.extent()
     return (e.yMinimum() - pad_deg, e.xMinimum() - pad_deg, e.yMaximum() + pad_deg, e.xMaximum() + pad_deg)

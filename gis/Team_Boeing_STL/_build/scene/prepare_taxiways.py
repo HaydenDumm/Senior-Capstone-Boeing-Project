@@ -10,7 +10,7 @@ from pathlib import Path
 
 from shapely.ops import unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, parse_args  # noqa: E402
 from terrain_mesh import TerrainMesh, line_parts, polygon_parts  # noqa: E402
 

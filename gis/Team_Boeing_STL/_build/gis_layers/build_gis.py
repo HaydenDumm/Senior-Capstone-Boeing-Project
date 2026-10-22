@@ -27,11 +27,12 @@ from shapely.ops import transform, unary_union
 
 FT = 0.3048
 NM = 1852.0
-SRC_DIR = Path(__file__).parent
+SRC_DIR = Path(__file__).resolve().parent
+BUILD = SRC_DIR.parent  # _build: adip.json
 ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 FORCE = "--force" in sys.argv
 # default: _build/ lives inside Team_Boeing_STL/, so write next to it
-OUT = Path(ARGS[0]) if ARGS else SRC_DIR.parent.parent
+OUT = Path(ARGS[0]) if ARGS else BUILD.parent.parent
 
 PROJECT = "Team_Boeing_STL"
 GAMING = "St_Louis"
@@ -42,7 +43,7 @@ AIRFIELDS = {  # folder name -> (ADIP locId, fidelity)
     "1H0": ("1H0", "MEDIUM"),
 }
 
-ADIP = json.loads((SRC_DIR / "adip.json").read_text())
+ADIP = json.loads((BUILD / "adip.json").read_text())
 ADIP_SRC = "FAA ADIP getAirportDetails"
 
 to_utm = to_wgs = None  # set per airfield by set_local_tm()
@@ -638,24 +639,16 @@ def build_airfield(icao, loc, fidelity, vec_dir: Path, catalog: list):
 
 def main():
     root = OUT / PROJECT
-    data = root / GAMING / "Data"
-    culture = data / "Culture"
-    af_root = culture / "Airfields_Boeing"
-    for icao in AIRFIELDS:
-        for sub in ("Models", "Textures", "Vectors", "Elevation"):
-            (af_root / icao / sub).mkdir(parents=True, exist_ok=True)
-            (af_root / icao / sub / ".gitkeep").touch()
-    for sub in ("Buildings", "Roads/Arterials", "Roads/MajorHighways", "Roads/MinorHighways",
-                "Roads/Residential", "Waterbodies"):
-        (culture / "OSM" / sub).mkdir(parents=True, exist_ok=True)
-        (culture / "OSM" / sub / ".gitkeep").touch()
-    (root / f"{GAMING}_Imagery" / "Data" / "Imagery").mkdir(parents=True, exist_ok=True)
-    (root / f"{GAMING}_Imagery" / "Data" / "Imagery" / ".gitkeep").touch()
+    # Delivery layout: Airports/<ICAO> for each airport's own layers; Elevation, Imagery and OSM cover the area.
+    data = root / GAMING
+    af_root = data / "Airports"
+    for folder in [af_root / icao for icao in AIRFIELDS]+[data / "Elevation", data / "Imagery", data / "OSM"]:
+        folder.mkdir(parents=True, exist_ok=True)
 
     catalog, summary = [], {}
     centers = {}
     for icao, (loc, fid) in AIRFIELDS.items():
-        summary[icao] = build_airfield(icao, loc, fid, af_root / icao / "Vectors", catalog)
+        summary[icao] = build_airfield(icao, loc, fid, af_root / icao, catalog)
         # main runway = longest paved
         set_local_tm(ADIP[loc]["arpLongitude"], ADIP[loc]["arpLatitude"])
         rws = [r for r in ADIP[loc]["runways"] if r["surfaceType"] not in ("TURF",)]

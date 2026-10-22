@@ -26,7 +26,7 @@ from pyproj import CRS, Transformer
 from shapely.geometry import box, shape
 from shapely.ops import transform
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, parse_args  # noqa: E402
 
 gdal.UseExceptions()

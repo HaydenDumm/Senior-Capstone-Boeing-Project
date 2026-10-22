@@ -3,7 +3,7 @@
 Run with QGIS Python after prepare_terrain.py:  python-qgis fetch_naip.py <ICAO> [--resolution 1.0]
 Reads the cloud-optimized NAIP GeoTIFFs Microsoft's Planetary Computer hosts, windowed, so only the crop is
 downloaded. Uses the newest NAIP year that fully covers the crop. Writes an RGB, JPEG-compressed GeoTIFF in
-UTM 15N aligned to the terrain crop: St_Louis_Imagery/Data/Imagery/<ICAO>_NAIP_<year>_<res>m.tif,
+UTM 15N aligned to the terrain crop: St_Louis/Imagery/<ICAO>_NAIP_<year>_<res>m.tif,
 plus the near-infrared band as _working/landcover/<ICAO>_NAIP_<year>_NIR_<res>m.tif for land-cover classification
 """
 import json
@@ -15,7 +15,7 @@ from osgeo import gdal, osr
 from shapely.geometry import box, shape
 from shapely.ops import unary_union
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, parse_args  # noqa: E402
 
 gdal.UseExceptions()
@@ -55,7 +55,7 @@ if year is None:
 with urllib.request.urlopen("https://planetarycomputer.microsoft.com/api/sas/v1/token/naip", timeout=60) as response:
     token = json.load(response)["token"]
 dates = sorted({item["properties"]["datetime"][:10] for item in by_year[year]})
-out_dir = ROOT / "St_Louis_Imagery/Data/Imagery"
+out_dir = ROOT / "St_Louis/Imagery"
 out_dir.mkdir(parents=True, exist_ok=True)
 label = f"{args.resolution:g}".replace(".", "p")
 output = out_dir / f"{field.icao}_NAIP_{year}_{label}m.tif"

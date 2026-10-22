@@ -14,17 +14,17 @@ from pathlib import Path
 import numpy as np
 from osgeo import gdal, osr
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, parse_args  # noqa: E402
 
 gdal.UseExceptions()
 osr.UseExceptions()
 args, field = parse_args(__doc__)
 field.work.mkdir(parents=True, exist_ok=True)
-# The 1/3 arc-second tile is stored once (under KSTL/Elevation) and covers all three airfields.
-sources = sorted({p.name: p for p in (ROOT / "St_Louis/Data/Culture/Airfields_Boeing").glob("*/Elevation/USGS*.tif")}.values())
+# The 1/3 arc-second tile is stored once in St_Louis/Elevation and covers all three airfields.
+sources = sorted({p.name: p for p in (ROOT / "St_Louis/Elevation").glob("USGS*.tif")}.values())
 if not sources:
-    raise RuntimeError("No USGS elevation GeoTIFF found in any Airfields_Boeing/<ICAO>/Elevation folder")
+    raise RuntimeError("No USGS elevation GeoTIFF in St_Louis/Elevation (download link: top-level README)")
 airport = field.adip()
 geographic = osr.SpatialReference()
 geographic.ImportFromEPSG(4326)

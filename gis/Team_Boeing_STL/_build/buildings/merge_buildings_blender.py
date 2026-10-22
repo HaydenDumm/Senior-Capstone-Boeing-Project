@@ -16,7 +16,7 @@ from pathlib import Path
 
 import bpy
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import parse_args  # noqa: E402
 
 args, field = parse_args(__doc__)

@@ -20,7 +20,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import UNPAVED, parse_args  # noqa: E402
 
 args, field = parse_args(__doc__, lambda p: p.add_argument("--preview", help="Render overview PNGs into this folder"))
@@ -480,7 +480,7 @@ scene["osm_timestamp"] = additions.get("osm_timestamp") or "no building download
 scene["lighting_setup"] = "Daylight Sun + procedural sky; Material Preview uses scene lights and World"
 note = bpy.data.texts.new(f"{icao} main scene - assets and sources")
 note.write(
-    f"Main {icao} scene, built by gis/Team_Boeing_STL/_build/build_airfield_blender.py.\n"
+    f"Main {icao} scene, built by gis/Team_Boeing_STL/_build/scene/build_airfield_blender.py.\n"
     "One Blender unit = one metre. X east, Y north, Z up. No height exaggeration.\n"
     f"CRS: {meta['crs']}. Horizontal origin: {meta['origin_easting']}, {meta['origin_northing']}.\n"
     f"Vertical offset: {meta['origin_elevation']} m. Add it to Z to recover NAVD88 elevation.\n"
