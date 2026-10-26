@@ -2,12 +2,7 @@
 parking and rail ballast as geometry draped on the terrain.
 
 Run with QGIS Python after classify_landcover.py:  python-qgis prepare_ground.py <ICAO>
-1. Weights. The natural-ground class raster (roads, pavement and buildings already filled from their surroundings),
-   with house-scale paved areas (driveways, unmapped roofs, road shadows) also filled, becomes one weight per class:
-   one-hot at 2 m, Gaussian-blurred (sigma 2 m) so classes fade into each other.
-   Written to _working/terrain/<ICAO>/ground/ as <ICAO>_ground_weights_a.png (RGBA = water, trees, grass, field) and
-   _b.png (soil, asphalt, concrete, gravel), with <ICAO>_ground_weights.json giving their extent in Blender metres.
-2. Roads, parking and rail. OSM highways (not driveways or parking aisles, which can't be seen from the air) are
+1. Roads, parking and rail. OSM highways (not driveways or parking aisles, which can't be seen from the air) are
    joined into continuous centre lines per road (same class, name, lanes and direction), simplified to 0.5 m and
    buffered with round joins and ends to their width: lanes x 3.5 m, at least airfield.ROAD_WIDTH. All roads are
    unioned into one surface, so bends are smooth and junctions have no overlapping lips. OSM parking areas and rail
@@ -21,6 +16,17 @@ Run with QGIS Python after classify_landcover.py:  python-qgis prepare_ground.py
    roads).
    Written as 2.5 km tiles <ICAO>_roads_r<row>_c<col>.npz: vertices, the terrain's smooth normals at them, those
    lane arrays, and one triangle array per kind (road, parking, rail).
+2. Weights. The natural-ground class raster (roads, pavement and buildings already filled from their surroundings)
+   is tidied so it reads as planned ground, not splotches: house-scale paved areas (driveways, unmapped roofs, road
+   shadows) and paved strips lying along the modelled roads (shoulders, medians) take their surroundings' class;
+   the paved lots left are split at the roads and made rectangles, or squared up on an 8 m grid, turned to each
+   lot's own orientation and filled in; and small
+   blocks enclosed by roads get one class. Natural edges are then warped at two scales (40 m and 150 m) and given a
+   narrow core blur plus a wide 25 m tail, broad patches and small lumps, so the shader's height blend shows
+   gradual, ragged transitions from far away. Water and pavement are blurred 2 m and kept sharp.
+   One weight per class, written to _working/terrain/<ICAO>/ground/ as <ICAO>_ground_weights_a.png (RGBA = water,
+   trees, grass, field) and _b.png (soil, asphalt, concrete, gravel), with <ICAO>_ground_weights.json giving their
+   extent in Blender metres.
 """
 import json
 import sys
@@ -28,7 +34,7 @@ from pathlib import Path
 
 import numpy as np
 import shapely
-from osgeo import gdal
+from osgeo import gdal, ogr
 from pyproj import Transformer
 from scipy import ndimage
 from shapely.geometry import LineString, Polygon
@@ -39,6 +45,7 @@ from airfield import LANDCOVER, ROAD_WIDTH, ROOT, parse_args  # noqa: E402
 from terrain_mesh import TerrainMesh  # noqa: E402
 
 gdal.UseExceptions()
+ogr.UseExceptions()
 TILES = 4
 BLOCKS = (3200, 800, 200)   # chopping passes in metres; each a multiple of the 20 m terrain grid
 LIFT = 0.08
@@ -48,7 +55,17 @@ LANE = 3.5                        # metres per lane
 # Lanes when OSM doesn't say (whole road for two-way, one carriageway for one-way); classes left out are unmarked.
 DEFAULT_LANES = {"motorway":2, "trunk":2, "primary":2, "secondary":2, "tertiary":2, "motorway_link":1, "trunk_link":1,
                  "primary_link":1, "secondary_link":1, "tertiary_link":1}
-SIGMA = 1.0                 # weight blur in 2 m cells (2 m)
+PAVED = (6, 7, 8)             # asphalt, concrete, gravel land cover
+VERGE = 20.0                  # metres: paved land cover mostly this close to modelled roads is shoulder, not a lot
+LOT_CELL = 8.0                # metres: grid that irregular paved lots are squared up on
+LOT_MIN = 400.0               # m2: smaller paved pieces (once split at the roads) go back to their surroundings
+RECTANGULAR = 0.65            # a lot filling this much of its rotated rectangle becomes the whole rectangle
+ENCLOSED = 20000.0            # m2: blocks enclosed by roads smaller than this get one class
+WARP = (4.0, 12.0)            # metres (spread) that natural edges wander at 40 m and 150 m scales
+NATURAL_BLUR = ((5.0, 0.6), (25.0, 0.4))   # (sigma m, share): a narrow core and a wide tail
+SHARP_BLUR = 2.0              # sigma m for water and pavement
+PATCHES = 0.3                 # natural classes reach up to this much further or shorter in 120 m patches
+LUMPS = 0.08                  # weight noise in 6 m lumps that breaks the fades up
 args, field = parse_args(__doc__)
 terrain = TerrainMesh(field)
 meta = terrain.meta
@@ -58,33 +75,7 @@ out.mkdir(exist_ok=True)
 for old in list(out.glob("*.npz"))+list(out.glob("*.png"))+list(out.glob("*.json")):
     old.unlink()
 
-# ---- 1. Land-cover weights
-source = gdal.Open(str(ROOT / "_working/landcover" / f"{field.icao}_landcover_ground_2m.tif"))
-classes = source.ReadAsArray()
-x0, res, _, y1, _, _ = source.GetGeoTransform()
-# Roads and parking are modelled from OSM, so the paved classes left here are mostly driveways, unmapped house roofs
-# and road shadows: house-sized, and joined into large networks. Only paved areas that stay solid at ~20 m across
-# and cover 3000 m2 (unmapped lots, big flat roofs) are kept; the rest takes the class of the nearest unpaved cell.
-paved = np.isin(classes, (6, 7))
-solid = ndimage.binary_opening(paved, structure=np.hypot(*np.mgrid[-5:6, -5:6]) <= 5)
-labels, _ = ndimage.label(solid)
-small = paved & ~((np.bincount(labels.ravel()) >= 3000/res**2)[labels] & solid)
-_, (rows, cols) = ndimage.distance_transform_edt(small, return_indices=True)
-classes = classes[rows, cols]
-print(f"Folded {np.count_nonzero(small)*res**2/1e4:.0f} ha of small paved patches into their surroundings", flush=True)
-height, width = classes.shape
-for name, codes in (("a", (1, 2, 3, 4)), ("b", (5, 6, 7, 8))):
-    image = gdal.GetDriverByName("MEM").Create("", width, height, 4, gdal.GDT_Byte)
-    for band, code in enumerate(codes, start=1):
-        weight = ndimage.gaussian_filter((classes == code).astype(np.float32), SIGMA, mode="nearest")
-        image.GetRasterBand(band).WriteArray(np.round(weight*255).astype(np.uint8))
-    gdal.GetDriverByName("PNG").CreateCopy(str(out / f"{field.icao}_ground_weights_{name}.png"), image)
-extent = {"x0":x0-origin[0], "y0":y1-height*res-origin[1], "width":width*res, "height":height*res,
-          "a":[LANDCOVER[c] for c in (1, 2, 3, 4)], "b":[LANDCOVER[c] for c in (5, 6, 7, 8)], "blur_sigma_m":SIGMA*res}
-(out / f"{field.icao}_ground_weights.json").write_text(json.dumps(extent, indent=2), encoding="utf-8")
-print(f"Wrote land-cover weights {width}x{height} at {res} m", flush=True)
-
-# ---- 2. Roads, parking and rail as polygons in Blender metres
+# ---- 1. Roads, parking and rail as polygons in Blender metres
 to_local = Transformer.from_crs(4326, 32615, always_xy=True)
 def local(geom):
     return transform(lambda x, y, z=None: (np.asarray(x)-origin[0], np.asarray(y)-origin[1]), transform(to_local.transform, geom))
@@ -136,6 +127,141 @@ for code, kind in KINDS.items():   # roads first, then rail, then parking; nothi
     print(f"  {kind}: {sum(p.area for p in parts)/1e4:.1f} ha", flush=True)
 polygons, codes = np.array(polygons), np.array(codes)
 print(f"  {len(road_lines)} road centre lines", flush=True)
+
+# ---- 2. Land-cover weights
+source = gdal.Open(str(ROOT / "_working/landcover" / f"{field.icao}_landcover_ground_2m.tif"))
+classes = source.ReadAsArray()
+gx0, res, _, gy1, _, _ = source.GetGeoTransform()
+height, width = classes.shape
+rng = np.random.default_rng(1)
+
+
+def rasterize(geoms):
+    """Mask of the 2 m land-cover cells whose centres fall in these Blender-metre geometries."""
+    target = gdal.GetDriverByName("MEM").Create("", width, height, 1, gdal.GDT_Byte)
+    target.SetGeoTransform((gx0-origin[0], res, 0, gy1-origin[1], 0, -res))
+    memory = ogr.GetDriverByName("MEM").CreateDataSource("")
+    layer = memory.CreateLayer("m", None, ogr.wkbUnknown)
+    for geom in geoms:
+        if not geom.is_empty:
+            feature = ogr.Feature(layer.GetLayerDefn())
+            feature.SetGeometry(ogr.CreateGeometryFromWkb(shapely.to_wkb(geom)))
+            layer.CreateFeature(feature)
+    gdal.RasterizeLayer(target, [1], layer, burn_values=[1])
+    return target.ReadAsArray().astype(bool)
+
+
+def fold(cells):
+    """`classes` with these cells given the class of the nearest unpaved cell outside them."""
+    rows, cols = ndimage.distance_transform_edt(cells | np.isin(classes, PAVED), return_distances=False, return_indices=True)
+    return np.where(cells, classes[rows, cols], classes)
+
+
+def noise(metres):
+    """Smooth random field with blobs about `metres` across and unit spread, on the 2 m grid."""
+    step = max(1, int(metres/res/4))
+    coarse = ndimage.gaussian_filter(rng.standard_normal((height//step+2, width//step+2)).astype(np.float32),
+                                     metres/res/step/2, mode="wrap")
+    return ndimage.zoom(coarse/coarse.std(), step, order=1)[:height, :width]
+
+
+# Roads and parking are modelled from OSM, so the paved classes left here are mostly driveways, unmapped house roofs
+# and road shadows: house-sized, and joined into large networks. Only paved areas that stay solid at ~20 m across
+# and cover 3000 m2 (unmapped lots, big flat roofs) are kept; the rest takes the class of the nearest unpaved cell.
+paved = np.isin(classes, PAVED)
+solid = ndimage.binary_opening(paved, structure=np.hypot(*np.mgrid[-5:6, -5:6]) <= 5)
+labels, _ = ndimage.label(solid)
+small = paved & ~((np.bincount(labels.ravel()) >= 3000/res**2)[labels] & solid)
+classes = fold(small)
+print(f"Folded {np.count_nonzero(small)*res**2/1e4:.0f} ha of small paved patches into their surroundings", flush=True)
+# Paved land cover hugging the modelled roads, parking and airfield is their shoulders, medians and overspill:
+# the grey halos along highways. Within VERGE of them, pavement stays only where it belongs to a lot with a solid
+# core (1000 m2) further out; the rest becomes verge (its surroundings).
+modelled = rasterize([surfaces["road"], surfaces["rail"], surfaces["parking"]]+pavement)
+paved = np.isin(classes, PAVED)
+core = paved & (ndimage.distance_transform_edt(~modelled)*res >= VERGE)
+labels, _ = ndimage.label(core)
+core &= (np.bincount(labels.ravel()) >= 1000/res**2)[labels]
+halo = paved & (ndimage.distance_transform_edt(~core)*res > VERGE)
+classes = fold(halo)
+print(f"Folded {np.count_nonzero(halo)*res**2/1e4:.0f} ha of paved road shoulders and halos", flush=True)
+# The paved patches left are lots, yards and flat roofs, split at the modelled roads so each lies in one block and
+# takes that block's orientation (its minimum rotated rectangle). A lot that fills RECTANGULAR of its rectangle
+# becomes the whole rectangle; any other is squared up on a LOT_CELL grid turned the same way, grid squares at least
+# half paved being paved all over. Either way the lot is one class (its commonest) and the rest goes back to its
+# surroundings; pieces under LOT_MIN go back entirely.
+lots, count = ndimage.label(np.isin(classes, PAVED) & ~modelled)
+squared, claimed, dropped = classes.copy(), np.zeros_like(modelled), np.zeros_like(modelled)
+pad = int(LOT_CELL/res)
+for k, box in enumerate(ndimage.find_objects(lots), start=1):
+    window = tuple(slice(max(s.start-pad, 0), min(s.stop+pad, n)) for s, n in zip(box, classes.shape))
+    rr, cc = np.mgrid[window]
+    member = lots[window] == k
+    if np.count_nonzero(member)*res**2 < LOT_MIN:
+        dropped[window] |= member
+        continue
+    x, y = cc*res, -rr*res
+    corners = shapely.get_coordinates(shapely.minimum_rotated_rectangle(shapely.multipoints(np.column_stack((x[member], y[member])))))
+    angle = np.arctan2(*(corners[1]-corners[0])[::-1]) if len(corners) > 1 else 0.0
+    u, v = x*np.cos(angle)+y*np.sin(angle), y*np.cos(angle)-x*np.sin(angle)
+    u0, u1, v0, v1 = u[member].min(), u[member].max(), v[member].min(), v[member].max()
+    if np.count_nonzero(member)*res**2 >= RECTANGULAR*(u1-u0+res)*(v1-v0+res):
+        inside = (u >= u0) & (u <= u1) & (v >= v0) & (v <= v1)
+    else:
+        i, j = np.floor((u-u0)/LOT_CELL).astype(int), np.floor((v-v0)/LOT_CELL).astype(int)
+        valid = (i >= 0) & (j >= 0)
+        columns = j[valid].max()+1
+        square = np.where(valid, i*columns+j, -1)+1   # 0 = before the lot's first row or column
+        paved_share = np.bincount(square[member], minlength=square.max()+1)/np.maximum(np.bincount(square.ravel()), 1)
+        inside = (paved_share >= 0.5)[square] & valid
+    inside &= (classes[window] != 1) & ~modelled[window]
+    squared[window][inside] = np.bincount(classes[window][member], minlength=9)[6:9].argmax()+6
+    claimed[window] |= inside
+    dropped[window] |= member & ~inside
+classes = squared
+classes = fold(dropped & ~claimed)
+print(f"Squared up {count} paved lots on a {LOT_CELL:.0f} m grid", flush=True)
+# Small blocks enclosed by roads (interchange loops, medians, town blocks) get one natural class, their commonest,
+# or are paved all over if mostly paved already.
+blocks, count = ndimage.label(~modelled)
+edge = np.unique(np.concatenate((blocks[0], blocks[-1], blocks[:, 0], blocks[:, -1])))
+mix = np.bincount((blocks*9+classes.astype(np.int64)).ravel(), minlength=(count+1)*9).reshape(-1, 9).astype(float)
+enclosed = mix[:, 1:].sum(axis=1) < ENCLOSED/res**2
+enclosed[edge] = enclosed[0] = False
+natural = mix[:, 2:6].argmax(axis=1)+2
+lot = (mix[:, 6:9].sum(axis=1) > 0.6*mix[:, 1:].sum(axis=1)) & enclosed
+in_block = enclosed[blocks] & (classes != 1)
+classes = np.where(in_block & np.isin(classes, (2, 3, 4, 5)), natural[blocks], classes)
+classes = np.where(lot[blocks] & (classes != 1), mix[:, 6:9].argmax(axis=1)[blocks]+6, classes).astype(np.uint8)
+print(f"Evened out {np.count_nonzero(enclosed)} small blocks between roads", flush=True)
+
+# Natural ground (trees, grass, field, soil) is warped at two scales so its edges wander like real ones, then given
+# a narrow core blur plus a wide tail, so neighbours reach well into each other and edges read as gradients from
+# far away. Broad patches scale each class's reach and small lumps break the fades up; the shader adds the textures'
+# grain and keeps only the classes near the top (height blending). Water and pavement keep sharp mapped edges.
+NATURAL = (2, 3, 4, 5)
+rows, cols = np.indices(classes.shape, dtype=np.float32)
+rows += (noise(40)*WARP[0]+noise(150)*WARP[1])/res
+cols += (noise(40)*WARP[0]+noise(150)*WARP[1])/res
+moved = ndimage.map_coordinates(classes, (rows, cols), order=0, mode="nearest")
+del rows, cols
+classes = np.where(np.isin(classes, NATURAL) & np.isin(moved, NATURAL), moved, classes)
+for name, bands in (("a", (1, 2, 3, 4)), ("b", (5, 6, 7, 8))):
+    image = gdal.GetDriverByName("MEM").Create("", width, height, 4, gdal.GDT_Byte)
+    for band, code in enumerate(bands, start=1):
+        cover = (classes == code).astype(np.float32)
+        if code in NATURAL:
+            weight = sum(share*ndimage.gaussian_filter(cover, sigma/res, mode="nearest") for sigma, share in NATURAL_BLUR)
+            weight = weight*np.clip(1+PATCHES*noise(120), 0.5, 1.5)+LUMPS*noise(6)
+        else:
+            weight = ndimage.gaussian_filter(cover, SHARP_BLUR/res, mode="nearest")
+        image.GetRasterBand(band).WriteArray(np.round(np.clip(weight, 0, 1)*255).astype(np.uint8))
+    gdal.GetDriverByName("PNG").CreateCopy(str(out / f"{field.icao}_ground_weights_{name}.png"), image)
+extent = {"x0":gx0-origin[0], "y0":gy1-height*res-origin[1], "width":width*res, "height":height*res,
+          "a":[LANDCOVER[c] for c in (1, 2, 3, 4)], "b":[LANDCOVER[c] for c in (5, 6, 7, 8)],
+          "natural_blur_m":NATURAL_BLUR, "sharp_blur_m":SHARP_BLUR, "warp_m":WARP}
+(out / f"{field.icao}_ground_weights.json").write_text(json.dumps(extent, indent=2), encoding="utf-8")
+print(f"Wrote land-cover weights {width}x{height} at {res} m", flush=True)
 
 # ---- 3. Cut them by the terrain triangles
 with np.load(field.working("mesh_triangles.npz")) as data:

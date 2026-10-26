@@ -5,9 +5,11 @@ Run: blender --background blender/<ICAO>/<ICAO>.blend --python apply_ground_text
 Needs prepare_ground.py.
 Terrain: the 20 m terrain mesh gets 'Ground - blended land cover'. Two weight images from prepare_ground.py (packed
 into the .blend) say how much of each class (water, trees, grass, field, soil, asphalt, concrete, gravel) covers each
-point. Natural classes are looked up through a ~4 m noise warp, so woods, fields and lawns meet along irregular
-edges; paved classes are looked up unwarped. Weights are sharpened (cubed) and normalised, then blend one tiling
-texture per class in plan metres (CC0 ambientCG; water and tree crowns procedural), each tinted to a muted palette.
+point; prepare_ground.py has already warped, widened and broken up the natural classes' edges in them, so the
+shader only looks them up. The weights are then height-blended: each class adds its height (its texture's own light
+and dark grain; tree crowns for trees) to its weight, and only classes within BLEND_DEPTH of the highest count. Where two classes meet, grass tufts, soil patches and crowns poke through
+each other instead of cross-fading. They blend one tiling texture per class in plan metres (CC0 ambientCG; water
+and tree crowns procedural), each tinted to a muted palette.
 Repeats are hidden by hex-tile stochastic texturing (Heitz & Neyret 2018; Mikkelsen 2022): the plane is split into
 a triangle grid about two texture tiles across, each grid corner gets a random rotation and offset, and every point
 blends three samples, one per corner of its triangle, weighted towards the nearest corner.
@@ -19,6 +21,7 @@ Everything is matte (roughness ~0.9, low specular); water is dark and muddy with
 blender/textures/ambientcg (relative paths). Re-run after prepare_ground.py: it replaces the ground material, the road
 meshes and the per-class ground tiles of earlier versions. Backs the .blend up first.
 """
+import functools
 import json
 import shutil
 import sys
@@ -42,6 +45,9 @@ CLASSES = {"water":(None, 0, 1.0, 1.0, 0.6), "trees":("Grass004", 6.0, 1.0, 1.0,
            "soil":("Ground072", 2.0, 0.78, 0.65, 0.95), "asphalt":("Asphalt033", 2.5, 0.95, 0.8, 0.9),
            "concrete":("Concrete034", 1.1, 0.55, 1.0, 0.9), "gravel":("Gravel043", 1.5, 0.85, 0.8, 0.95)}
 ROADS = {"road":("Asphalt033", 2.5, 0.72, 0.6), "parking":("Asphalt033", 2.5, 0.9, 0.6), "rail":("Gravel043", 1.5, 0.7, 0.7)}
+BLEND_DEPTH = 0.15  # height blend: classes within this much of the highest weight + height show through
+GRAIN = 0.1         # how far a texture's light and dark grain lifts or sinks its class at an edge
+CROWNS = 0.1        # the same for tree crowns (up) and the gaps between them (down)
 SPECULAR = 0.2
 HEX_CELL = 2.0    # stochastic-tiling grid size, in texture tiles
 LANE = 3.5        # metres per marked lane (prepare_ground.py)
@@ -234,13 +240,29 @@ def image(file, colour=True):
     return loaded
 
 
+@functools.cache
+def mean_luminance(texture):
+    """Mean linear luminance of a texture's colour map, so its grain can be measured against it."""
+    loaded = image(next((LIBRARY / texture).glob("*_Color.jpg")))
+    pixels = np.empty(len(loaded.pixels), np.float32)
+    loaded.pixels.foreach_get(pixels)
+    rgb = pixels.reshape(-1, 4)[:, :3]
+    linear = np.where(rgb <= 0.04045, rgb/12.92, ((rgb+0.055)/1.055)**2.4)   # pixels are stored sRGB
+    return float((linear @ [0.2126, 0.7152, 0.0722]).mean())
+
+
 def class_colour(graph, cover):
-    """Each class's colour in plan metres, stochastically tiled so the repeat doesn't show."""
+    """Each class's colour in plan metres, stochastically tiled so the repeat doesn't show, and its height for the
+    height blend: the texture's grain relative to its mean."""
     texture, tile, value, saturation, _ = CLASSES[cover]
     if cover == "water":
         ripple = graph.noise(graph.position, 40, 3).outputs["Fac"]
-        return graph.node("ShaderNodeMixRGB", Fac=ripple, Color1=(0.040, 0.050, 0.040, 1), Color2=(0.060, 0.068, 0.050, 1)).outputs["Color"]
+        colour = graph.node("ShaderNodeMixRGB", Fac=ripple, Color1=(0.040, 0.050, 0.040, 1), Color2=(0.060, 0.068, 0.050, 1))
+        return colour.outputs["Color"], 0.0
     near = graph.texture(texture, tile)
+    m = graph.math
+    grain = m("SUBTRACT", m("DIVIDE", graph.node("ShaderNodeRGBToBW", Color=near).outputs["Val"], mean_luminance(texture)), 1.0)
+    height = m("MULTIPLY", grain, GRAIN)
     if cover == "trees":
         # Canopy from above: ~7 m crowns, lit in the middle and shadowed where they meet, with grass for detail.
         crowns = graph.node("ShaderNodeTexVoronoi", Vector=graph.position, Scale=1/7)
@@ -252,15 +274,13 @@ def class_colour(graph, cover):
         canopy.color_ramp.elements[1].color = (0.07, 0.11, 0.03, 1)
         graph.canopy = shade.outputs["Result"]
         near = graph.node("ShaderNodeMixRGB", Fac=0.3, Color1=canopy.outputs["Color"], Color2=near).outputs["Color"]
-    return graph.tint(near, value, saturation)
+        height = m("ADD", height, m("MULTIPLY", m("SUBTRACT", graph.canopy, 0.65), 2*CROWNS))   # crowns up, gaps down
+    return graph.tint(near, value, saturation), height
 
 
 # ---- Terrain material
 def ground_material():
     graph = Graph("Ground - blended land cover")
-    warp = graph.vector("SCALE", graph.vector("SUBTRACT", graph.noise(graph.position, 12, 3).outputs["Color"], (0.5, 0.5, 0.5)),
-                        scale=8.0)
-    warped = graph.vector("ADD", graph.position, warp)
 
     def lookup(name, vector):
         scale = (1/extent["width"], 1/extent["height"], 1)
@@ -271,18 +291,24 @@ def ground_material():
         split = graph.node("ShaderNodeSeparateColor", Color=node.outputs["Color"])
         return [split.outputs["Red"], split.outputs["Green"], split.outputs["Blue"], node.outputs["Alpha"]]
 
-    warped_a, warped_b, straight_b = lookup("a", warped), lookup("b", warped), lookup("b", graph.position)
-    channels = dict(zip(extent["a"]+extent["b"], warped_a+[warped_b[0]]+straight_b[1:]))
-    # Sharpen the blur so edges are crisp but irregular (from the warp), then normalise (grass fills any gap).
-    raw = {cover:graph.math("POWER", channels[cover], 3.0) for cover in CLASSES}
-    raw["grass"] = graph.math("ADD", raw["grass"], 0.01)
-    total = raw["water"]
-    for cover in list(CLASSES)[1:]:
-        total = graph.math("ADD", total, raw[cover])
-    weight = {cover:graph.math("DIVIDE", raw[cover], total) for cover in CLASSES}
+    channels = dict(zip(extent["a"]+extent["b"], lookup("a", graph.position)+lookup("b", graph.position)))
+    m = graph.math
+    colours, score = {}, {}
+    for cover in CLASSES:
+        colours[cover], height = class_colour(graph, cover)
+        score[cover] = m("ADD", channels[cover], height)
+    # Height blend: only classes within BLEND_DEPTH of the highest score show, so edges are ragged but not mushy.
+    top = None
+    for cover in CLASSES:
+        top = score[cover] if top is None else m("MAXIMUM", top, score[cover])
+    raw = {cover:m("MAXIMUM", m("SUBTRACT", m("ADD", score[cover], BLEND_DEPTH), top), 0.0) for cover in CLASSES}
+    total = None
+    for cover in CLASSES:
+        total = raw[cover] if total is None else m("ADD", total, raw[cover])
+    weight = {cover:m("DIVIDE", raw[cover], total) for cover in CLASSES}
     colour, roughness = None, None
     for cover in CLASSES:
-        part = graph.vector("SCALE", class_colour(graph, cover), scale=weight[cover])
+        part = graph.vector("SCALE", colours[cover], scale=weight[cover])
         colour = part if colour is None else graph.vector("ADD", colour, part)
         rough = graph.math("MULTIPLY", weight[cover], CLASSES[cover][4])
         roughness = rough if roughness is None else graph.math("ADD", roughness, rough)
@@ -484,7 +510,8 @@ note.write(
     "Ground: the terrain carries 'Ground - blended land cover'; roads, parking and rail are meshes on top.\n"
     "Land cover: NAIP 2022 imagery + OSM, classified at 2 m by classify_landcover.py; the imagery is never shown.\n"
     f"Weights: {GROUND.name}/{field.icao}_ground_weights_a/b.png, packed into this file "
-    f"(blur {extent['blur_sigma_m']} m, natural classes warped ~4 m).\n"
+    f"(natural blur {extent['natural_blur_m']} (sigma m, share), warp {extent['warp_m']} m; water and pavement "
+    f"{extent['sharp_blur_m']} m; height-blended in the shader).\n"
     "Textures: CC0 1.0 from ambientCG (https://ambientcg.com) in blender/textures/ambientcg; water and tree crowns procedural.\n"
     f"Road, parking and rail triangles: {road_triangles}.\n"
     "Re-run prepare_ground.py and apply_ground_textures_blender.py after the land cover or OSM roads change.\n"
