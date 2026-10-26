@@ -12,7 +12,7 @@ KSTL,way/1024742754,Concourse E,terminal,16357,15,39,USGS lidar 2017 (90th perce
 KSTL,way/1024742756,Concourse D,terminal,8957,15,29,USGS lidar 2017 (90th percentile roof): 8.7 m,"https://www.google.com/maps/@38.739517,-90.362389,250m/data=!3m1!1e3"
 KSTL,way/1024742757,Concourse C,terminal,13173,15,45,USGS lidar 2017 (90th percentile roof): 13.7 m,"https://www.google.com/maps/@38.741803,-90.362059,250m/data=!3m1!1e3"
 KSTL,way/1024742760,Concourse A,terminal,6160,15,31,USGS lidar 2017 (90th percentile roof): 9.6 m,"https://www.google.com/maps/@38.744535,-90.367806,250m/data=!3m1!1e3"
-KSTL,way/1024742758,Air traffic control tower,tower,309,8,157,OSM height tag 48 m (team choice 2026-10-19); lidar top 66.0 m may include antenna mast,"https://www.google.com/maps/@38.743274,-90.366029,250m/data=!3m1!1e3"
+KSTL,way/1024742758,Air traffic control tower,tower,309,8,217,Lidar top 66.0 m including antenna mast (team choice 2026-10-23; replaces OSM height tag 48 m),"https://www.google.com/maps/@38.743274,-90.366029,250m/data=!3m1!1e3"
 KSUS,way/33632268,,hangar,3004,12,12,USGS lidar 2017 (90th percentile roof): 3.8 m,"https://www.google.com/maps/@38.662673,-90.659548,250m/data=!3m1!1e3"
 KSUS,way/33632281,,hangar,3039,12,16,USGS lidar 2017 (90th percentile roof): 5.0 m,"https://www.google.com/maps/@38.662918,-90.659297,250m/data=!3m1!1e3"
 KSUS,way/246028014,,hangar,1186,12,16,USGS lidar 2017 (90th percentile roof): 5.0 m,"https://www.google.com/maps/@38.665232,-90.653222,250m/data=!3m1!1e3"

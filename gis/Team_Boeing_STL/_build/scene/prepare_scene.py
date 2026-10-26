@@ -230,8 +230,21 @@ for record,poly in runway_source:
     runways.append({"name":attrs["rwy_id"],"attributes":attrs,"axis":axis.tolist(),"across":across.tolist(),
                     "uv_origin":original.mean(axis=0).tolist(),**terrain.drape(surface,0.10)})
 # Paint sits 1.5 cm above the 0.10 m pavement: close enough not to look stuck on, clear of depth fighting.
-markings = [{**record,**terrain.drape(poly,0.115),"lift":0.115}
-            for record,poly in terrain.features(field.vectors / f"{field.icao}_Runway_Markings.gpkg", ROOT)]
+# Where runways cross they share one pavement, so no runway's side stripes run across it (the secondary runway's
+# other markings already stop there, build_gis.py); centre-line stubs under 6 m left at the crossing are dropped.
+footprints = [(record["attributes"]["rwy_id"],poly) for record,poly in runway_source]
+markings = []
+for record,poly in terrain.features(field.vectors / f"{field.icao}_Runway_Markings.gpkg", ROOT):
+    attrs = record["attributes"]
+    if attrs["mark_type"] == "SIDE_STRIPE":
+        for rwy_id,footprint in footprints:
+            if rwy_id != attrs["rwy_id"]:
+                poly = poly.difference(footprint)
+    for part in polygon_parts(poly,0.05):
+        if attrs["mark_type"] == "CENTERLINE_STRIPE" and part.area < 6*attrs["width_ft"]*0.3048:
+            stats["centerline_stubs_dropped"] += 1
+            continue
+        markings.append({**record,**terrain.drape(part,0.115),"lift":0.115})
 designations = []
 airport_data = field.adip()
 for record,point in terrain.features(field.vectors / f"{field.icao}_Runway_Designations.gpkg", ROOT):
