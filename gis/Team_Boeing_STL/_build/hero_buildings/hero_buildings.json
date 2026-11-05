@@ -1,5 +1,5 @@
 {
- "_about": "Hand-specified hero building models (build_hero_assets_blender.py). Per spec: slug (asset file name), tier (medium or high), builder, the OSM buildings it replaces, and measurements. eave/rise/height are metres above the scene floor, from the USGS 2017 lidar; ridge says whether the roof ridge runs along the footprint's long or short side; *_faces are compass directions (N, NNE ... NW) checked on Esri World Imagery. roof is the roof colour (sRGB 0-1) sampled from the imagery. Per-building keys override the spec's.",
+ "_about": "Hand-specified hero building models (build_hero_assets_blender.py). Per spec: slug (asset file name), tier (medium or high), builder, the OSM buildings it replaces, and measurements. eave/rise/height are metres above the scene floor, from the USGS 2017 lidar; ridge says whether the roof ridge runs along the footprint's long or short side; *_faces are compass directions (N, NNE ... NW) checked on Esri World Imagery. roof is the roof colour (sRGB 0-1) sampled from the imagery. Per-building keys override the spec's. builder \"hand\" marks a model made by hand in its asset file: build_hero_assets_blender.py leaves it alone.",
  "1H0": [
   {
    "slug": "1H0_terminal",
@@ -364,6 +364,20 @@
    ],
    "door_faces": "ESE",
    "material": "fabric"
+  }
+ ],
+ "KSUS": [
+  {
+   "slug": "KSUS_tower",
+   "name": "Air traffic control tower",
+   "tier": "medium",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1219661211"
+    }
+   ],
+   "reference": "references/KSUS/KSUS_control_tower.png, KSUS_ge_control_tower.png"
   }
  ]
 }
