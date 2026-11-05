@@ -1151,6 +1151,9 @@ for spec in SPECS:
     if args.only and spec["slug"] not in args.only:
         continue
     path = OUT / f"{spec['slug']}.blend"
+    if spec["builder"] == "hand":   # modelled by hand in its asset file; never rebuilt
+        print("HAND", path.name, "(modelled by hand)" if path.exists() else "MISSING: model it by hand", flush=True)
+        continue
     if args.keep and path.exists():
         print("KEEP", path.name, flush=True)
         continue
