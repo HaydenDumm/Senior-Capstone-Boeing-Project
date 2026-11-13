@@ -1,0 +1,121 @@
+{
+ "layers": {
+  "KSTL": {
+   "Runways": 4,
+   "Runway_Centerlines": 4,
+   "Runway_Ends": 8,
+   "Runway_Thresholds": 8,
+   "Runway_Shoulders": 0,
+   "Runway_Overruns_Stopways": 0,
+   "Taxiways": 0,
+   "Ramps_Aprons": 0,
+   "Airfield_Boundary": 0,
+   "Runway_Markings": 432,
+   "Runway_Designations": 8,
+   "Taxiway_Markings": 0,
+   "Runway_Lighting": 2125,
+   "Approach_Lighting": 295,
+   "Glideslope_Indicators": 32,
+   "Taxiway_Lighting": 0,
+   "Rotating_Beacon": 0,
+   "Apron_Floodlights": 0,
+   "Airfield_Signs": 0,
+   "Arresting_Gear": 0,
+   "Navaids": 15,
+   "Airport_Reference_Point": 1
+  },
+  "KSUS": {
+   "Runways": 2,
+   "Runway_Centerlines": 2,
+   "Runway_Ends": 4,
+   "Runway_Thresholds": 4,
+   "Runway_Shoulders": 0,
+   "Runway_Overruns_Stopways": 0,
+   "Taxiways": 0,
+   "Ramps_Aprons": 0,
+   "Airfield_Boundary": 0,
+   "Runway_Markings": 133,
+   "Runway_Designations": 4,
+   "Taxiway_Markings": 0,
+   "Runway_Lighting": 331,
+   "Approach_Lighting": 28,
+   "Glideslope_Indicators": 7,
+   "Taxiway_Lighting": 0,
+   "Rotating_Beacon": 0,
+   "Airfield_Signs": 0,
+   "Navaids": 4,
+   "Airport_Reference_Point": 1
+  },
+  "1H0": {
+   "Runways": 2,
+   "Runway_Centerlines": 2,
+   "Runway_Ends": 4,
+   "Runway_Thresholds": 4,
+   "Runway_Shoulders": 0,
+   "Runway_Overruns_Stopways": 0,
+   "Taxiways": 0,
+   "Ramps_Aprons": 0,
+   "Airfield_Boundary": 0,
+   "Runway_Markings": 36,
+   "Runway_Designations": 2,
+   "Taxiway_Markings": 0,
+   "Runway_Lighting": 64,
+   "Approach_Lighting": 0,
+   "Glideslope_Indicators": 8,
+   "Taxiway_Lighting": 0,
+   "Rotating_Beacon": 0,
+   "Airfield_Signs": 0,
+   "Navaids": 0,
+   "Airport_Reference_Point": 1
+  }
+ },
+ "runway_len_check": [
+  [
+   "KSTL",
+   "06/24",
+   7602,
+   7603
+  ],
+  [
+   "KSTL",
+   "11/29",
+   9000,
+   9000
+  ],
+  [
+   "KSTL",
+   "12L/30R",
+   9012,
+   9013
+  ],
+  [
+   "KSTL",
+   "12R/30L",
+   11020,
+   11020
+  ],
+  [
+   "KSUS",
+   "08L/26R",
+   5000,
+   5000
+  ],
+  [
+   "KSUS",
+   "08R/26L",
+   7486,
+   7486
+  ],
+  [
+   "1H0",
+   "16/34",
+   4500,
+   4500
+  ]
+ ],
+ "centers": {
+  "KSTL": "12R/30L",
+  "KSUS": "08R/26L",
+  "1H0": "16/34"
+ }
+}

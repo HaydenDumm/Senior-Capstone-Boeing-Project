@@ -1,0 +1,8 @@
+# Local working copies, backups, and QGIS/SQLite transient files
+_working/
+.DS_Store
+.Rhistory
+*.qgz~
+*.qgs~
+*.gpkg-wal
+*.gpkg-shm
