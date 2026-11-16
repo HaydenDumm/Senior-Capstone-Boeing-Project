@@ -1,0 +1,155 @@
+{
+  "airport": "KSUS",
+  "radius_nm": 15.0,
+  "generated_utc": "2026-11-13T10:38:32.131092+00:00",
+  "datasets": {
+    "study_area": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\study_area.gpkg"
+    },
+    "Buildings": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\buildings.gpkg",
+      "features": 74674,
+      "source": "Geofabrik OSM"
+    },
+    "Road Networks": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\roads.gpkg",
+      "features": 44692,
+      "source": "Geofabrik OSM"
+    },
+    "Vegetation": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\vegetation.gpkg",
+      "features": 20627,
+      "source": "Geofabrik OSM"
+    },
+    "Elevation": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\elevation_clipped.tif",
+      "features": null,
+      "source": "USGS 3DEP"
+    },
+    "FAA Obstructions": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\obstructions.gpkg",
+      "features": 1592,
+      "source": "https://aeronav.faa.gov/Obst_Data/DAILY_DOF_CSV.ZIP"
+    },
+    "Land Cover": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\land_cover.tif",
+      "features": null,
+      "source": "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs"
+    },
+    "Tree Canopy": {
+      "status": "ok",
+      "path": "data\\processed\\KSUS\\tree_canopy.tif",
+      "features": null,
+      "source": "https://imagery.geoplatform.gov/iipp/rest/services/Vegetation/USFS_EDW_NLCD_TCC_CONUS/ImageServer"
+    }
+  },
+  "warnings": [
+    "OSM features and FAA obstacles are not a complete inventory of all real-world objects.",
+    "Building heights labeled *_estimate are synthetic, not measured.",
+    "Tree canopy / land cover are not tree heights or verified species.",
+    "Raster valid-pixel fraction must be reviewed to confirm DEM coverage.",
+    "Source datasets and collection dates must be documented before delivery."
+  ],
+  "validation": {
+    "buildings": {
+      "status": "checked",
+      "summary": {
+        "airport": "KSUS",
+        "total_buildings": 74674,
+        "invalid_geometry": 0,
+        "invalid_area": 0,
+        "invalid_height": 0,
+        "unknown_height_source": 0,
+        "estimated_heights": 74484,
+        "valid": 190,
+        "review": 74484,
+        "invalid": 0
+      }
+    },
+    "roads": {
+      "status": "checked",
+      "summary": {
+        "airport": "KSUS",
+        "total_roads": 44692,
+        "invalid_geometry": 0,
+        "missing_classification": 0,
+        "incorrect_layer": 0,
+        "valid": 44692,
+        "invalid": 0,
+        "missing_layers": []
+      }
+    },
+    "vegetation": {
+      "status": "checked",
+      "summary": {
+        "total": 20627,
+        "invalid_geometry": 0,
+        "missing_species": 20625,
+        "layers": {
+          "vegetation_polygons": 4472,
+          "vegetation_points": 16155
+        }
+      }
+    },
+    "elevation": {
+      "status": "checked",
+      "summary": {
+        "raster": "data\\processed\\KSUS\\elevation_clipped.tif",
+        "crs": "EPSG:4269",
+        "nodata": -999999.0,
+        "pixels_inside_study_area": 29261060,
+        "valid_pixels_inside_study_area": 29261060,
+        "coverage_fraction_inside_study_area": 1.0,
+        "zero_elevation_pixels_inside_study_area": 0,
+        "min_valid_elevation_m": 71.32197570800781,
+        "max_valid_elevation_m": 289.3529357910156,
+        "review_required": false
+      }
+    },
+    "obstructions": {
+      "status": "checked",
+      "summary": {
+        "features": 1592,
+        "invalid_geometries": 0,
+        "source": "FAA user-supplied CSV",
+        "note": "FAA DOF is not an exhaustive inventory of all physical obstacles"
+      }
+    },
+    "vegetation_rasters": {
+      "status": "checked",
+      "summary": {
+        "land_cover.tif": {
+          "crs": "EPSG:4326",
+          "valid_fraction_in_bounding_box": 0.78501,
+          "min": 11.0,
+          "max": 95.0,
+          "units_unverified": true
+        },
+        "tree_canopy.tif": {
+          "crs": "EPSG:4326",
+          "valid_fraction_in_bounding_box": 0.78526,
+          "min": 0.0,
+          "max": 99.0,
+          "units_unverified": true
+        }
+      }
+    }
+  },
+  "osm_sources": [
+    {
+      "path": "data\\raw\\osm\\missouri-latest.osm.pbf",
+      "bytes": 199456419
+    },
+    {
+      "path": "data\\raw\\osm\\illinois-latest.osm.pbf",
+      "bytes": 363338780
+    }
+  ]
+}

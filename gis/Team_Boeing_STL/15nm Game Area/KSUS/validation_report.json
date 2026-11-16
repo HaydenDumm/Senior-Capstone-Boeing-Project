@@ -1,0 +1,85 @@
+{
+  "buildings": {
+    "status": "ok",
+    "summary": {
+      "airport": "KSUS",
+      "total_buildings": 74674,
+      "invalid_geometry": 0,
+      "invalid_area": 0,
+      "invalid_height": 0,
+      "unknown_height_source": 0,
+      "estimated_heights": 74484,
+      "valid": 190,
+      "review": 74484,
+      "invalid": 0
+    }
+  },
+  "roads": {
+    "status": "ok",
+    "summary": {
+      "airport": "KSUS",
+      "total_roads": 44692,
+      "invalid_geometry": 0,
+      "missing_classification": 0,
+      "incorrect_layer": 0,
+      "valid": 44692,
+      "invalid": 0,
+      "missing_layers": []
+    }
+  },
+  "vegetation": {
+    "status": "ok",
+    "summary": {
+      "total": 20627,
+      "invalid_geometry": 0,
+      "missing_species": 20625,
+      "layers": {
+        "vegetation_polygons": 4472,
+        "vegetation_points": 16155
+      }
+    }
+  },
+  "elevation": {
+    "status": "ok",
+    "summary": {
+      "raster": "data\\processed\\KSUS\\elevation_clipped.tif",
+      "crs": "EPSG:4269",
+      "nodata": -999999.0,
+      "pixels_inside_study_area": 29261060,
+      "valid_pixels_inside_study_area": 29261060,
+      "coverage_fraction_inside_study_area": 1.0,
+      "zero_elevation_pixels_inside_study_area": 0,
+      "min_valid_elevation_m": 71.32197570800781,
+      "max_valid_elevation_m": 289.3529357910156,
+      "review_required": false
+    }
+  },
+  "obstructions": {
+    "status": "ok",
+    "summary": {
+      "features": 1592,
+      "invalid_geometries": 0,
+      "source": "FAA user-supplied CSV",
+      "note": "FAA DOF is not an exhaustive inventory of all physical obstacles"
+    }
+  },
+  "vegetation_rasters": {
+    "status": "ok",
+    "summary": {
+      "land_cover.tif": {
+        "crs": "EPSG:4326",
+        "valid_fraction_in_bounding_box": 0.78501,
+        "min": 11.0,
+        "max": 95.0,
+        "units_unverified": true
+      },
+      "tree_canopy.tif": {
+        "crs": "EPSG:4326",
+        "valid_fraction_in_bounding_box": 0.78526,
+        "min": 0.0,
+        "max": 99.0,
+        "units_unverified": true
+      }
+    }
+  }
+}

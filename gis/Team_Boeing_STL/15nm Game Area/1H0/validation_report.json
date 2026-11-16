@@ -1,0 +1,85 @@
+{
+  "buildings": {
+    "status": "ok",
+    "summary": {
+      "airport": "1H0",
+      "total_buildings": 108173,
+      "invalid_geometry": 0,
+      "invalid_area": 0,
+      "invalid_height": 0,
+      "unknown_height_source": 0,
+      "estimated_heights": 107828,
+      "valid": 345,
+      "review": 107828,
+      "invalid": 0
+    }
+  },
+  "roads": {
+    "status": "ok",
+    "summary": {
+      "airport": "1H0",
+      "total_roads": 58956,
+      "invalid_geometry": 0,
+      "missing_classification": 0,
+      "incorrect_layer": 0,
+      "valid": 58956,
+      "invalid": 0,
+      "missing_layers": []
+    }
+  },
+  "vegetation": {
+    "status": "ok",
+    "summary": {
+      "total": 69183,
+      "invalid_geometry": 0,
+      "missing_species": 69135,
+      "layers": {
+        "vegetation_polygons": 12522,
+        "vegetation_points": 56661
+      }
+    }
+  },
+  "elevation": {
+    "status": "ok",
+    "summary": {
+      "raster": "data\\processed\\1H0\\elevation_clipped.tif",
+      "crs": "EPSG:4269",
+      "nodata": -999999.0,
+      "pixels_inside_study_area": 29283633,
+      "valid_pixels_inside_study_area": 29283633,
+      "coverage_fraction_inside_study_area": 1.0,
+      "zero_elevation_pixels_inside_study_area": 0,
+      "min_valid_elevation_m": 51.01034164428711,
+      "max_valid_elevation_m": 275.32830810546875,
+      "review_required": false
+    }
+  },
+  "obstructions": {
+    "status": "ok",
+    "summary": {
+      "features": 2366,
+      "invalid_geometries": 0,
+      "source": "FAA user-supplied CSV",
+      "note": "FAA DOF is not an exhaustive inventory of all physical obstacles"
+    }
+  },
+  "vegetation_rasters": {
+    "status": "ok",
+    "summary": {
+      "land_cover.tif": {
+        "crs": "EPSG:4326",
+        "valid_fraction_in_bounding_box": 0.78444,
+        "min": 11.0,
+        "max": 95.0,
+        "units_unverified": true
+      },
+      "tree_canopy.tif": {
+        "crs": "EPSG:4326",
+        "valid_fraction_in_bounding_box": 0.78517,
+        "min": 0.0,
+        "max": 99.0,
+        "units_unverified": true
+      }
+    }
+  }
+}

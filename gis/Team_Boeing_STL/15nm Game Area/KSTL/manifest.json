@@ -1,0 +1,119 @@
+{
+  "airport": "KSTL",
+  "radius_nm": 15.0,
+  "generated_utc": "2026-11-13T10:22:35.937482+00:00",
+  "datasets": {
+    "study_area": {
+      "status": "ok",
+      "path": "data\\processed\\KSTL\\study_area.gpkg"
+    },
+    "Land Cover": {
+      "status": "ok",
+      "path": "data\\processed\\KSTL\\land_cover.tif",
+      "features": null,
+      "source": "https://dmsdata.cr.usgs.gov/geoserver/mrlc_Land-Cover-Native_conus_year_data/wcs"
+    }
+  },
+  "warnings": [
+    "OSM features and FAA obstacles are not a complete inventory of all real-world objects.",
+    "Building heights labeled *_estimate are synthetic, not measured.",
+    "Tree canopy / land cover are not tree heights or verified species.",
+    "Raster valid-pixel fraction must be reviewed to confirm DEM coverage.",
+    "Source datasets and collection dates must be documented before delivery."
+  ],
+  "validation": {
+    "buildings": {
+      "status": "checked",
+      "summary": {
+        "airport": "KSTL",
+        "total_buildings": 134580,
+        "invalid_geometry": 0,
+        "invalid_area": 0,
+        "invalid_height": 0,
+        "unknown_height_source": 0,
+        "estimated_heights": 134159,
+        "valid": 421,
+        "review": 134159,
+        "invalid": 0
+      }
+    },
+    "roads": {
+      "status": "checked",
+      "summary": {
+        "airport": "KSTL",
+        "total_roads": 59810,
+        "invalid_geometry": 0,
+        "missing_classification": 0,
+        "incorrect_layer": 0,
+        "valid": 59810,
+        "invalid": 0,
+        "missing_layers": []
+      }
+    },
+    "vegetation": {
+      "status": "checked",
+      "summary": {
+        "total": 97594,
+        "invalid_geometry": 0,
+        "missing_species": 97544,
+        "layers": {
+          "vegetation_polygons": 16652,
+          "vegetation_points": 80942
+        }
+      }
+    },
+    "elevation": {
+      "status": "checked",
+      "summary": {
+        "raster": "data\\processed\\KSTL\\elevation_clipped.tif",
+        "crs": "EPSG:4269",
+        "nodata": -999999.0,
+        "pixels_inside_study_area": 29288371,
+        "valid_pixels_inside_study_area": 29288371,
+        "coverage_fraction_inside_study_area": 1.0,
+        "zero_elevation_pixels_inside_study_area": 5,
+        "min_valid_elevation_m": 0.0,
+        "max_valid_elevation_m": 257.7702941894531,
+        "review_required": true
+      }
+    },
+    "obstructions": {
+      "status": "checked",
+      "summary": {
+        "features": 2769,
+        "invalid_geometries": 0,
+        "source": "FAA user-supplied CSV",
+        "note": "FAA DOF is not an exhaustive inventory of all physical obstacles"
+      }
+    },
+    "vegetation_rasters": {
+      "status": "checked",
+      "summary": {
+        "land_cover.tif": {
+          "crs": "EPSG:4326",
+          "valid_fraction_in_bounding_box": 0.78406,
+          "min": 11.0,
+          "max": 95.0,
+          "units_unverified": true
+        },
+        "tree_canopy.tif": {
+          "crs": "EPSG:4326",
+          "valid_fraction_in_bounding_box": 0.78508,
+          "min": 0.0,
+          "max": 99.0,
+          "units_unverified": true
+        }
+      }
+    }
+  },
+  "osm_sources": [
+    {
+      "path": "data\\raw\\osm\\missouri-latest.osm.pbf",
+      "bytes": 199456419
+    },
+    {
+      "path": "data\\raw\\osm\\illinois-latest.osm.pbf",
+      "bytes": 363338780
+    }
+  ]
+}
