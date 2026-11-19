@@ -37,7 +37,7 @@ COLORS = {'WHITE': (0.88, 0.95, 1.0), 'RED': (1.0, 0.012, 0.008),
 # Preview angular coverage: NOT equipment-specific beam distributions.
 HALF_ANGLES = {'EDGE': 88.0, 'CENTERLINE': 80.0, 'THRESHOLD_END': 80.0,
                'THRESHOLD': 80.0, 'END': 80.0, 'TDZ': 75.0,
-               'REIL': 30.0, 'APPROACH': 35.0, 'PAPI': 20.0}
+               'REIL': 30.0, 'APPROACH': 35.0, 'PAPI': 20.0, 'VASI': 10.0}
 REIL_RATE_HZ = 2.0  # nominal 120 flashes/min; both fixtures use the same clock
 REIL_DUTY = 0.16   # visually extended pulse, NOT measured strobe duration
 SEQUENCE_RATE_HZ = 2.0
@@ -138,7 +138,7 @@ def optical_specs(f, sequences):
     heading or material name is used to decide which color faces the approach.
     """
     off = ('OFF', None, None, None, None)
-    specs = dict.fromkeys(('lens_front', 'lens_rear', 'lens_omni', 'lens_papi'), off)
+    specs = dict.fromkeys(('lens_front', 'lens_rear', 'lens_omni', 'lens_papi', 'lens_vasi'), off)
     face = f['facing_grid_deg']
     kind = f['light_type']
     if f['fixture_family'] == 'PAPI':
@@ -147,6 +147,17 @@ def optical_specs(f, sequences):
             raise ValueError(f"Unsupported PAPI fixture {f['id']}")
         aim = papi_switch_angle(float(a['angle_deg']), int(kind))
         specs['lens_papi'] = ('PAPI', round(float(face)%360, 7), HALF_ANGLES['PAPI'], round(aim, 7), None)
+        return specs
+    # Dynamic optical behavior for two-box VASI installations.
+    if f['fixture_family'] == 'VASI':
+        attrs = f['attributes']
+        vgsi = str(attrs.get('vgsi', '')).upper()
+        if vgsi not in ('V2L', 'V2R') or face is None:
+            raise ValueError(f"Unsupported VASI fixture {f['id']}")
+        aim = float(attrs['vasi_aim_deg'])
+        if not math.isfinite(aim) or not 0 < aim < 10:
+            raise ValueError(f"Invalid VASI aiming angle: {aim}")
+        specs['lens_vasi'] = ('PAPI', round(float(face) % 360, 7), HALF_ANGLES['VASI'], round(aim, 7), None)
         return specs
     half = HALF_ANGLES['APPROACH'] if f['light_group'] == 'APPROACH' else HALF_ANGLES.get(kind, 80.0)
     for b in f['beams']:
@@ -366,6 +377,8 @@ def category_for(f, spec):
         return 'OFF'
     if f['fixture_family'] == 'PAPI':
         return 'PAPI'
+    if f['fixture_family'] == 'VASI':
+        return 'VASI'
     if f['light_type'] == 'REIL':
         return 'REIL'
     if f['light_group'] == 'APPROACH':
@@ -489,12 +502,17 @@ def main():
     for ob, f, base, specs in jobs:
         ob.instance_collection = variant_for(base, specs, f, scene, variants, materials)
         ob['papi_optics_pending'] = False
+        ob['vasi_optics_pending'] = False
         ob['flashing_pending'] = False
         ob['optical_behavior'] = 'nominal view-dependent simulation'
         if f['fixture_family'] == 'PAPI':
             ob['papi_switch_angle_deg'] = specs['lens_papi'][3]
+        if f['fixture_family'] == 'VASI':
+            ob['vasi_aim_deg'] = specs['lens_vasi'][3]
+            ob['vasi_bar'] = f['attributes']['vasi_bar']
         counts['fixtures'] += 1
         counts['PAPI units'] += f['fixture_family'] == 'PAPI'
+        counts['VASI units'] += f['fixture_family'] == 'VASI'
         counts['REIL flashers'] += f['light_type'] == 'REIL'
         counts['approach flashers'] += f['light_type'] == 'SEQ_FLASHER'
         counts['bidirectional fixtures'] += specs['lens_front'][0] != 'OFF' and specs['lens_rear'][0] != 'OFF'

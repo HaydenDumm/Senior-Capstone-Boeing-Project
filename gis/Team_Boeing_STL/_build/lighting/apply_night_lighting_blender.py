@@ -30,9 +30,9 @@ MOON_STRENGTH = 0.25
 GLARE_STRENGTH = 1.5
 USE_PAPI_TEST_CAMERA = True
 # Shader emission-strength numbers (arbitrary visual tuning, NOT candela).
-NIGHT_LEVELS = {'OFF': 0.0, 'RUNWAY': 250.0, 'THRESHOLD_END': 180.0,
+NIGHT_LEVELS = {'OFF': 0.0, 'RUNWAY': 250.0, 'THRESHOLD_END': 200.0,
                 'PAPI': 35.0, 'REIL': 700.0, 'TAXIWAY': 100.0,
-                'APPROACH': 250.0, 'APPROACH_FLASH': 850.0}
+                'APPROACH': 250.0, 'APPROACH_FLASH': 850.0, 'VASI': 30.0}
 
 
 def arguments():

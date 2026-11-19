@@ -24,6 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, Airfield, ADIP_KEYS
 
 FT = 0.3048
+VASI_BAR_SPACING_FT = 700.0
 TO_UTM = Transformer.from_crs(4326, 32615, always_xy=True)
 TO_WGS = Transformer.from_crs(32615, 4326, always_xy=True)
 RUNWAY_TYPES = {'EDGE', 'CENTERLINE', 'THRESHOLD', 'THRESHOLD_END', 'END', 'TDZ', 'REIL'}
@@ -127,7 +128,7 @@ def terrain_sampler(field, meta, plan_only):
     return TerrainMesh(field), 'TerrainMesh.elevation'
 
 
-def classify(attrs, headings, spacing):
+def classify(attrs, headings, spacing, preview_vasi=False):
     """Return fixture family, outward-facing bearing, beams, count and deferral reason.
 
     A beam bearing points FROM the fixture TOWARD the observer. Source dir_a/dir_b
@@ -163,12 +164,19 @@ def classify(attrs, headings, spacing):
         family = 'REIL' if kind == 'REIL' else f'RUNWAY_{fixture}'
         return family, face, beams, 1, None
     if group == 'PAPI_VASI':
-        face = (axis(end)+180)%360
-        vgsi = label(attrs,'vgsi')
-        if vgsi.startswith('P') and kind.isdigit() and int(kind)>0:
-            # Red/white is viewing-angle dependent, not a fixed assigned color.
+        face = (axis(end) + 180) % 360
+        vgsi = label(attrs, 'vgsi')
+
+        # Four-unit PAPI installations.
+        if vgsi.startswith('P') and kind.isdigit() and int(kind) > 0:
             return 'PAPI', face, [], 1, None
-        return 'VASI', face, [], 0, 'VASI reference placeholder; digitize actual units before placement'
+
+        # Nominal two-box VASI installations.
+        if vgsi in ('V2L', 'V2R') and preview_vasi:
+            return 'VASI', face, [], 2, None
+
+        # Unsupported or unverified configurations remain deferred.
+        return ('VASI', face, [], 0,'VASI reference placeholder; digitize actual units before placement')
     if group == 'APPROACH':
         face = (axis(end)+180)%360
         n = attrs.get('n_lights')
@@ -229,7 +237,7 @@ def prepare(field, args):
         group,kind = label(attrs,'light_group'),label(attrs,'light_type')
         try:
             z = ground(x,y)
-            family,face,beams,n,reason = classify(attrs, hdg, args.preview_bar_spacing_ft)
+            family,face,beams,n,reason = classify(attrs, hdg, args.preview_bar_spacing_ft, args.preview_vasi)
         except ValueError as exc:
             raise ValueError(f'{sid}: {exc}') from exc
         counts[group]+=1
@@ -243,22 +251,98 @@ def prepare(field, args):
             issues.append({'source_id':sid,'reason':reason})
             continue
         for i in range(n):
-            # Optional preview only: spread a bar perpendicular to the runway axis.
-            # No assumption about actual bar spacing is made unless user opts in.
-            offset = (i-(n-1)/2)*args.preview_bar_spacing_ft*FT if n>1 else 0.0
+
+            # Preserve the original GIS record attributes.
+            fixture_attrs = attrs.copy()
+            fixture_kind = kind
             theta = math.radians(face or 0)
-            px = x+offset*math.cos(theta)
-            py = y-offset*math.sin(theta)
-            pz = ground(px,py)
-            plon,plat = TO_WGS.transform(px+origin[0],py+origin[1])
-            fixtures.append({'id':f'{sid}:{i+1}','source_id':sid,'light_group':group,
-                             'light_type':kind,'fixture_family':family,'position_local_m':[px,py,pz],
-                             'longitude':plon,'latitude':plat,'facing_grid_deg':face,
-                             'rotation_z_deg':None if face is None else (-face)%360,
-                             'beams':beams,'snap_to_surface_in_blender':True,
-                             'layout_method':'PREVIEW_BAR_SPACING' if n>1 else 'SOURCE_POINT',
-                             'verified':0 if n>1 else attrs.get('verified'),
-                             'attributes':attrs})
+
+            if family == 'VASI':
+
+                # Treat the original GIS reference point as the
+                # nominal midpoint between the two VASI boxes.
+                half_spacing = VASI_BAR_SPACING_FT / 2
+
+                # Positive displacement moves toward the approach.
+                longitudinal_ft = half_spacing if i == 0 else -half_spacing
+                offset = longitudinal_ft * FT
+
+                # Position VASI boxes parallel to the runway.
+                px = x + offset * math.sin(theta)
+                py = y + offset * math.cos(theta)
+
+                glide_angle = float(attrs['angle_deg'])
+
+                # Assign each box its nominal optical aiming angle.
+                if i == 0:
+                    fixture_kind = 'NEAR'
+                    aim_angle = glide_angle - 0.5
+                else:
+                    fixture_kind = 'FAR'
+                    aim_angle = glide_angle
+
+                # Store individual VASI fixture attributes.
+                fixture_attrs['station_ft'] = (
+                    float(attrs['station_ft']) - longitudinal_ft
+                )
+
+                fixture_attrs['vasi_bar'] = fixture_kind
+                fixture_attrs['vasi_unit'] = i + 1
+                fixture_attrs['vasi_aim_deg'] = aim_angle
+                fixture_attrs['vasi_spacing_ft'] = VASI_BAR_SPACING_FT
+                fixture_attrs['verified'] = 0
+
+                layout_method = 'PREVIEW_VASI_LAYOUT'
+
+            else:
+
+                # Preserve the existing MALSR and runway logic.
+                offset = (
+                    (i - (n - 1) / 2)
+                    * args.preview_bar_spacing_ft * FT
+                    if n > 1 else 0.0
+                )
+
+                # Position multi-lamp approach bars perpendicular
+                # to the runway centerline.
+                px = x + offset * math.cos(theta)
+                py = y - offset * math.sin(theta)
+
+                layout_method = (
+                    'PREVIEW_BAR_SPACING' if n > 1
+                    else 'SOURCE_POINT'
+                )
+
+            # Sample terrain independently for each fixture.
+            pz = ground(px, py)
+
+            # Convert local coordinates to longitude and latitude.
+            plon, plat = TO_WGS.transform(
+                px + origin[0],
+                py + origin[1]
+            )
+
+            # Store the completed individual fixture.
+            fixtures.append({
+                'id': f'{sid}:{i+1}',
+                'source_id': sid,
+                'light_group': group,
+                'light_type': fixture_kind,
+                'fixture_family': family,
+                'position_local_m': [px, py, pz],
+                'longitude': plon,
+                'latitude': plat,
+                'facing_grid_deg': face,
+                'rotation_z_deg': (
+                    None if face is None else (-face) % 360
+                ),
+                'beams': beams,
+                'snap_to_surface_in_blender': True,
+                'layout_method': layout_method,
+                'verified': 0 if n > 1 else attrs.get('verified'),
+                'attributes': fixture_attrs
+            })
+
     # Preserve co-located records (e.g. ALSF-2 bar + flasher) for later physical layout work.
     summary = {'airport':icao,'source_records':len(records),'prepared_records':len(records)-len(issues),
                'deferred_records':len(issues),'fixture_placements':len(fixtures),
@@ -299,6 +383,7 @@ def main():
     parser.add_argument('--plan-only',action='store_true',help='Skip mesh sampling; Z is null and output is not ready for Blender')
     parser.add_argument('--preview-bar-spacing-ft',type=float,help='Optional unverified uniform spacing for multi-lamp approach bars')
     parser.add_argument('--work',type=Path,help='Alternative terrain working folder for a single airport')
+    parser.add_argument('--preview-vasi', action='store_true', help='Generate nominal two-box VASI fixture placements')
     args = parser.parse_args()
     if args.work and args.icao=='ALL':
         parser.error('--work requires a single airport')
@@ -310,7 +395,7 @@ def main():
         try:
             payload=prepare(field,args)
             # Never overwrite production preparation with a plan-only or spacing-assumption preview.
-            tag = 'lighting_plan' if args.plan_only else 'lighting_preview' if args.preview_bar_spacing_ft is not None else 'lighting_blender'
+            tag = ('lighting_plan' if args.plan_only else 'lighting_preview' if args.preview_bar_spacing_ft is not None or args.preview_vasi else 'lighting_blender')
             out=field.working(tag+'.json')
             write_json(out,payload)
             write_json(field.working(tag+'_summary.json'),payload['summary'])

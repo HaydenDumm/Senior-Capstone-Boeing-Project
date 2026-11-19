@@ -1,0 +1,24 @@
+{
+  "airport": "KSUS",
+  "source_records": 1541,
+  "prepared_records": 1541,
+  "deferred_records": 0,
+  "fixture_placements": 1616,
+  "records_by_group": {
+    "RUNWAY": 331,
+    "APPROACH": 28,
+    "PAPI_VASI": 7,
+    "TAXIWAY": 1175
+  },
+  "deferred_by_group": {},
+  "placements_by_group": {
+    "RUNWAY": 331,
+    "APPROACH": 100,
+    "PAPI_VASI": 10,
+    "TAXIWAY": 1175
+  },
+  "source_verified_records": 0,
+  "terrain_backend": "GridSampler_equivalent_terrain_mesh_triangles",
+  "plan_only": false,
+  "preview_bar_spacing_ft": 2.5
+}

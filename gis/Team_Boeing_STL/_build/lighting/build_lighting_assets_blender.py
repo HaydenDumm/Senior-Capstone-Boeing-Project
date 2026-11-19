@@ -22,7 +22,7 @@ from pathlib import Path
 import bpy
 
 FAMILIES = ('RUNWAY_ELEVATED', 'RUNWAY_INSET', 'REIL', 'PAPI',
-            'APPROACH_ELEVATED', 'APPROACH_INSET', 'TAXIWAY_EDGE')
+            'APPROACH_ELEVATED', 'APPROACH_INSET', 'TAXIWAY_EDGE', 'VASI')
 PREFIX = 'AirportLight__'
 # Optional local override; leave None for a portable repository script.
 REPO_ROOT_OVERRIDE = None
@@ -171,6 +171,32 @@ def projector(col,mats,papi=False,approach=False):
     else:
         cylinder(col,'front_lens',(0,d/2+.028,top),min(w,h)*.39,.032,white,'lens_front',axis='Y')
 
+def vasi(col, mats):
+    """Create a nominal two-bar VASI light box asset."""
+
+    metal, yellow, dark, white, blue = mats
+
+    # Physical housing dimensions in metres.
+    width = 0.80
+    depth = 0.60
+    height = 0.32
+
+    optical_center = 0.50
+    bottom = optical_center - height / 2
+
+    # Mounting supports and feet.
+    for x in (-0.27, 0.27):
+        cylinder(col, 'vasi_foot', (x, 0, 0.02), 0.08, 0.04, metal)
+        cylinder(col, 'vasi_support', (x, 0, bottom / 2), 0.035, bottom, metal)
+    # Main rectangular housing.
+    box(col, 'vasi_housing', (0, 0, optical_center), (width, depth, height), metal)
+    # Dark front optical panel.
+    box(col, 'vasi_front_panel', (0, depth / 2 + 0.008, optical_center), (0.74, 0.025, 0.25), dark)
+    # Optical slot facing the approach direction (+Y).
+    box(col, 'vasi_optical_lens', (0, depth / 2 + 0.035, optical_center), (0.60, 0.025, 0.10), white,'lens_vasi')
+    # Protective hood above the optical lens.
+    box(col, 'vasi_hood', (0, depth / 2 + 0.10, optical_center + 0.15), (width, 0.22, 0.035), metal)
+
 
 def fresh_scene():
     """Refuse to modify a saved project or a scene containing user assets."""
@@ -204,6 +230,8 @@ def build(root, output, force):
             inset(col,mats)
         elif family in ('RUNWAY_ELEVATED','TAXIWAY_EDGE'):
             elevated(col,mats,taxi=family=='TAXIWAY_EDGE')
+        elif family == 'VASI':
+            vasi(col, mats)
         else:
             projector(col,mats,papi=family=='PAPI',approach=family=='APPROACH_ELEVATED')
         inst = bpy.data.objects.new('Preview — '+family,None)

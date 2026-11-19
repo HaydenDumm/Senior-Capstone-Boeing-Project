@@ -22,7 +22,7 @@ COLORS = {'WHITE': (0.88, 0.95, 1.0), 'YELLOW': (1.0, 0.58, 0.025),
           'RED': (1.0, 0.012, 0.008), 'GREEN': (0.012, 1.0, 0.08),
           'BLUE': (0.02, 0.12, 1.0), 'OFF': (0.07, 0.07, 0.07)}
 FAMILIES = {'RUNWAY_ELEVATED', 'RUNWAY_INSET', 'REIL', 'PAPI',
-            'APPROACH_ELEVATED', 'APPROACH_INSET', 'TAXIWAY_EDGE'}
+            'APPROACH_ELEVATED', 'APPROACH_INSET', 'TAXIWAY_EDGE', 'VASI'}
 
 
 def arguments():
@@ -51,7 +51,7 @@ def locate_scene(args):
 
 def beam_colors(f):
     """Map outward beam bearings onto the asset's +Y and -Y lenses."""
-    if f['fixture_family'] == 'PAPI':
+    if f['fixture_family'] in ('PAPI', 'VASI'):
         return ('WHITE', 'OFF', 'OFF')  # optics deliberately deferred
     front = rear = omni = 'OFF'
     heading = f['facing_grid_deg']
@@ -165,7 +165,7 @@ def build_variant(base, colors, materials):
     front,rear,omni = colors
     variant = bpy.data.collections.new(base.name+'__'+'_'.join(colors))
     variant.use_fake_user = True
-    roles = {'lens_front':front, 'lens_rear':rear, 'lens_omni':omni, 'lens_papi':front}
+    roles = {'lens_front':front, 'lens_rear':rear, 'lens_omni':omni, 'lens_papi':front, 'lens_vasi': front}
     for part in base.objects:
         clone = part.copy()
         variant.objects.link(clone)
@@ -239,6 +239,7 @@ def main():
         ob['beams_json'] = json.dumps(f['beams'])
         ob['flashing_pending'] = any(b.get('flashing') for b in f['beams'])
         ob['papi_optics_pending'] = family=='PAPI'
+        ob['vasi_optics_pending'] = family == 'VASI'
         stats[name] += 1
     generated['fixture_count'] = len(placements)
     generated['deferred_records'] = len(data['deferred'])
