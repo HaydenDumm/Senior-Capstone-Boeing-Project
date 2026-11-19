@@ -772,10 +772,8 @@ def ramp_hangar(spec, frame, bottom, high):
         if opened:
             gap0, gap1 = start, start+opened*lw
             m.box((x0+t, y0+t, bottom), (x1-t, y1-t, 0.0), "floor")
-            for xx in np.arange(x0+5, x1-2, 8.0):
-                m.box((xx-0.15, y0+t, eave-1.6), (xx+0.15, y1-t, eave-0.6), "steel")
-                for yy in np.arange(gap0+3, gap1-1, 7.0):
-                    m.box((xx-1.0, yy-0.3, eave-1.85), (xx+1.0, yy+0.3, eave-1.6), "steel", {"-z":"light"})
+            for xx in np.arange(x0+5, x1-2, 8.0):         # trusses seen through the open door (no interior lights:
+                m.box((xx-0.15, y0+t, eave-1.6), (xx+0.15, y1-t, eave-0.6), "steel")   # Andrew, Boeing review)
     # Bollards at the pockets and jambs, lights over the doors.
     for k in range(bays+1):
         yy = y0+1.25+k*(bay_w+pocket)-pocket/2 if 0 < k < bays else (y0+1.0 if k == 0 else y1-1.0)
@@ -863,10 +861,7 @@ def arched_hangar(spec, frame, bottom, high):
     wall_light(m, -hx, 0.0, 2.5, (-1, 0))
     for yy in (-door_w/4, door_w/4):
         wall_light(m, hx, yy, door_h+0.9, (1, 0))
-    if opened:
-        for xr in np.linspace(-hx+2, hx-2, 4):
-            m.box((xr-0.8, -0.3, crown-1.6), (xr+0.8, 0.3, crown-1.4), "steel", {"-z":"light"})
-            m.box((xr-0.03, -0.03, crown-1.4), (xr+0.03, 0.03, crown-shell+0.02), "steel")   # hanger rod to the arch
+    # (no interior lights hung from the arch: Andrew, Boeing review)
     return m
 
 

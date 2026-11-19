@@ -23,6 +23,7 @@ __pycache__/
 # Blender recovery files stay local; keep the main .blend files in Git.
 *.blend[0-9]*
 blender/*/backups/
+blender/assets/*/backups/
 
 
 # Full USGS 1/3 arc-second elevation tile (450 MB, public). Download it with the link in the top-level README.

@@ -95,22 +95,25 @@ def simplify(mat):
         mat.node_tree.links.new(node.outputs["Color"], bsdf.inputs["Base Color"])
 
 
+SPECS = {s["slug"]: s for s in json.loads((Path(__file__).resolve().parent / "hero_buildings.json").read_text(
+    encoding="utf-8")).get(field.icao, [])}
 rows = []
 for old in OUT.glob("*.glb"):
     old.unlink()
 for asset in sorted(ASSETS.glob("*.blend")):
     bpy.ops.wm.open_mainfile(filepath=str(asset))
     for mat in list(bpy.data.materials):
-        if mat.use_nodes:
+        if mat.use_nodes and not mat.get("baked_atlas") and not mat.library:   # baked atlases export as they are
             simplify(mat)
     for collection in bpy.data.collections:
-        if "placement" not in collection:
+        if "placement" not in collection or collection.library:   # linked neighbours belong to their own files
             continue
         x, y, floor, heading = collection["placement"]
         osm_id = collection["osm_id"]
         name = f"{asset.stem}__{osm_id.replace('/', '_')}"
         bpy.ops.object.select_all(action="DESELECT")
-        objects = [o for o in collection.all_objects if o.type == "MESH"]
+        objects = [o for o in collection.all_objects if o.type == "MESH" and len(o.data.polygons)]
+        objects.sort(key=lambda o: -len(o.data.polygons))
         for obj in objects:
             obj.select_set(True)
         bpy.context.view_layer.objects.active = objects[0]
@@ -119,8 +122,9 @@ for asset in sorted(ASSETS.glob("*.blend")):
                                   export_image_format="JPEG", export_apply=True)
         lon, lat = utm_to_lonlat(meta["origin_easting"]+x, meta["origin_northing"]+y)
         mesh = objects[0]
-        rows.append({"file": path.name, "building": mesh.name.split(" [")[0], "osm_id": osm_id,
-                     "tier": collection.get("tier", ""), "longitude": round(lon, 7), "latitude": round(lat, 7),
+        spec = SPECS.get(asset.stem, {})
+        rows.append({"file": path.name, "building": spec.get("name") or mesh.name.split(" [")[0], "osm_id": osm_id,
+                     "tier": collection.get("tier", spec.get("tier", "")), "longitude": round(lon, 7), "latitude": round(lat, 7),
                      "elevation_m_navd88": round(meta["origin_elevation"]+floor, 2),
                      "heading_deg": round((90-math.degrees(heading)) % 360, 2),
                      "triangles": sum(len(p.vertices)-2 for o in objects for p in o.data.polygons),
