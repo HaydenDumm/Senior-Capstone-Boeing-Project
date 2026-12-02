@@ -183,7 +183,7 @@ bpy.ops.object.mode_set(mode="EDIT")
 bpy.ops.mesh.select_all(action="SELECT")
 bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.01, scale_to_bounds=True)
 bpy.ops.object.mode_set(mode="OBJECT")
-image = bpy.data.images.new(f"{slug}_atlas", 1024, 1024)
+image = bpy.data.images.new(f"{slug}_atlas", 512, 512)    # Boeing: one 512 px texture
 atlas = bpy.data.materials.new(f"{slug} - baked atlas")
 atlas.use_nodes = True
 tex = atlas.node_tree.nodes.new("ShaderNodeTexImage")

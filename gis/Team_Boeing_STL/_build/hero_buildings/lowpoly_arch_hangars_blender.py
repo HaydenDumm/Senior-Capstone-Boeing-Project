@@ -33,7 +33,7 @@ PANEL = 1.4               # membrane panel width between welded seams, metres
 MEMBRANE_TINT = (0.96, 0.94, 0.88, 1.0)   # aged white PVC, slightly warm (NAIP: the roofs read bright, neutral white)
 RIB_TINT = (0.80, 0.82, 0.84, 1.0)        # galvanised steel rib covers
 DOOR_TINT = (0.80, 0.85, 0.92, 1.0)       # blue-grey painted door sheeting
-ATLAS = 2048             # per hangar: the door sheeting and panel seams need the pixels
+ATLAS = 512              # per hangar (Boeing's standard: one 512 px texture per model)
 P = Path(r"C:\Dev\Capstone\Senior-Capstone-Boeing-Project")
 TEX = P / "blender/textures"
 

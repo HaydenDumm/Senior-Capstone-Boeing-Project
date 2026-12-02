@@ -23,7 +23,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-ATLAS = 2048
+ATLAS = 512
 PARAPET_T = 0.3
 P = Path(r"C:\Dev\Capstone\Senior-Capstone-Boeing-Project")
 TEX = P / "blender/textures"

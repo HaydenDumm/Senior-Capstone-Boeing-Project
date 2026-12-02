@@ -3,7 +3,7 @@
 Run inside the open asset file (Blarvis run_python: exec(open(<this file>).read())) after setting SIZE (and TILED:
 {source material: (image, metres per tile)} for faces that should repeat a texture instead of using atlas
 space, e.g. roofs), or with
-blender --background blender/assets/<ICAO>/<slug>.blend --python bake_atlas_blender.py -- <ICAO> [--size 2048]
+blender --background blender/assets/<ICAO>/<slug>.blend --python bake_atlas_blender.py -- <ICAO> [--size 512]
 The model collection's meshes are copied, joined into one mesh "<slug>" with one UV map (smart UV project, islands
 at their real size), and their diffuse colour baked (Cycles) into blender/assets/<ICAO>/textures/<slug>_atlas.png.
 The joined mesh then carries one material, "<slug> - baked atlas" (flagged baked_atlas, which the exporter keeps as
@@ -19,7 +19,7 @@ import bpy
 from mathutils import Vector
 
 argv = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
-SIZE = globals().get("SIZE") or (int(argv[argv.index("--size")+1]) if "--size" in argv else 2048)
+SIZE = globals().get("SIZE") or (int(argv[argv.index("--size")+1]) if "--size" in argv else 512)
 path = Path(bpy.data.filepath)
 model = next(c for c in bpy.data.collections if "placement" in c)
 slug = model.name.split(" ")[0]

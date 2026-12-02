@@ -1,32 +1,32 @@
 file,building,osm_id,tier,longitude,latitude,elevation_m_navd88,heading_deg,triangles,size_kb
-KSTL_arched_hangar__way_1024742798.glb,Arched-roof hangar,way/1024742798,medium,-90.3530713,38.7484174,164.29,120.55,50,263
-KSTL_boeing_building__way_384130599.glb,Boeing building by the flight line,way/384130599,medium,-90.3529065,38.7530098,169.74,269.75,1992,176
-KSTL_concourse_a__way_1024742760.glb,Concourse A,way/1024742760,high,-90.3676935,38.744497,164.29,148.14,363,371
-KSTL_concourse_b__way_1024742759.glb,Concourse B,way/1024742759,high,-90.3654959,38.7433908,164.29,30.5,209,304
-KSTL_concourse_c__way_1024742757.glb,Concourse C,way/1024742757,high,-90.3619965,38.741801,165.02,105.47,1231,559
-KSTL_concourse_d__way_1024742756.glb,Concourse D,way/1024742756,high,-90.3623893,38.7395228,167.03,128.17,490,412
-KSTL_concourse_e__way_1024742754.glb,Concourse E,way/1024742754,high,-90.3564607,38.7374498,166.68,103.57,1329,833
-KSTL_fabric_hangars__trace_fabric_hangar_a.glb,Flight-line fabric hangars,trace/fabric_hangar_a,high,-90.3570926,38.7527133,161.51,180.0,50,258
-KSTL_fabric_hangars__trace_fabric_hangar_b.glb,Flight-line fabric hangars,trace/fabric_hangar_b,high,-90.3561215,38.754241,161.52,270.0,50,261
-KSTL_fabric_hangars__trace_fabric_hangar_c.glb,Flight-line fabric hangars,trace/fabric_hangar_c,high,-90.3555083,38.7506197,161.64,300.96,50,236
-KSTL_fabric_hangars__trace_fabric_hangar_d.glb,Flight-line fabric hangars,trace/fabric_hangar_d,high,-90.3555768,38.750268,162.09,300.96,50,249
-KSTL_fabric_hangars__way_1024742799.glb,Flight-line fabric hangars,way/1024742799,high,-90.353596,38.7502384,171.02,268.01,50,244
-KSTL_fabric_hangars__way_1024742800.glb,Flight-line fabric hangars,way/1024742800,high,-90.3536023,38.7505914,171.11,267.51,50,249
-KSTL_fire_station__way_384130591.glb,Fire station,way/384130591,high,-90.3545785,38.7507724,168.53,357.42,82,383
-KSTL_flightline_hangar__way_176906069.glb,Boeing flight-line hangar,way/176906069,high,-90.3560811,38.7514703,161.55,300.58,1392,234
-KSTL_signature_hangars__way_1024742788.glb,Signature Aviation hangars,way/1024742788,medium,-90.3502017,38.7470066,166.63,210.26,292,114
-KSTL_signature_hangars__way_176906065.glb,Signature Aviation hangars,way/176906065,medium,-90.3478573,38.7462213,173.21,210.34,356,143
-KSTL_signature_hangars__way_176906067.glb,Signature Aviation hangars,way/176906067,medium,-90.3485501,38.7465824,170.67,210.96,360,144
-KSTL_signature_hangars__way_176906070.glb,Signature Aviation hangars,way/176906070,medium,-90.3467573,38.7457289,176.6,210.96,360,142
-KSTL_t1_curb_canopies__way_1384713332.glb,Terminal 1 curb canopies,way/1384713332,high,-90.3669933,38.7434305,164.31,108.36,376,530
-KSTL_t1_frontage__way_1024742744.glb,Terminal 1 Frontage,way/1024742744,high,-90.3661907,38.7424919,165.36,122.06,376,337
-KSTL_t1_garage__relation_7887628.glb,Super Park Terminal 1 Garage,relation/7887628,high,-90.3668848,38.7417714,175.25,120.58,180,567
-KSTL_t1_lot_plaza__way_551829605.glb,Terminal 1 Lot Plaza,way/551829605,high,-90.3687562,38.7412799,178.34,30.58,168,546
-KSTL_t1_metrolink__way_1024742642.glb,Terminal 1 MetroLink canopy,way/1024742642,high,-90.3645793,38.7410222,165.61,165.47,44,532
-KSTL_t1_west_ramp__way_176906194.glb,Terminal 1 West Ramp Services,way/176906194,high,-90.3701125,38.7440913,165.51,177.67,306,257
-KSTL_t2_garage__way_28925576.glb,Super Park Terminal 2 Garage,way/28925576,high,-90.3560123,38.7366037,167.16,122.63,26,545
-KSTL_terminal_1__way_25750752.glb,Terminal 1 main building,way/25750752,high,-90.3658397,38.7426111,164.33,129.38,1678,524
-KSTL_terminal_2__way_1024742753.glb,Terminal 2,way/1024742753,high,-90.3551218,38.7370238,166.68,122.51,166,520
-KSTL_tower__way_1024742758.glb,Air traffic control tower,way/1024742758,high,-90.3660282,38.7432738,164.29,31.23,1488,121
-KSTL_tower_base__way_478005691.glb,Tower base building,way/478005691,high,-90.3659883,38.7432645,164.29,140.45,52,239
-KSTL_west_hangar__trace_west_hangar.glb,Boeing west hangar,trace/west_hangar,high,-90.3573583,38.7517907,161.5,120.47,800,195
+KSTL_arched_hangar__way_1024742798.glb,Arched-roof hangar,way/1024742798,medium,-90.3530713,38.7484174,168.14,120.55,50,25
+KSTL_boeing_building__way_384130599.glb,Boeing building by the flight line,way/384130599,medium,-90.3529065,38.7530098,169.18,269.75,123,42
+KSTL_concourse_a__way_1024742760.glb,Concourse A,way/1024742760,high,-90.3676935,38.744497,168.16,148.14,363,94
+KSTL_concourse_b__way_1024742759.glb,Concourse B,way/1024742759,high,-90.3654959,38.7433908,168.64,30.5,209,56
+KSTL_concourse_c__way_1024742757.glb,Concourse C,way/1024742757,high,-90.3619965,38.741801,168.89,105.47,1231,185
+KSTL_concourse_d__way_1024742756.glb,Concourse D,way/1024742756,high,-90.3623893,38.7395228,170.26,128.17,490,107
+KSTL_concourse_e__way_1024742754.glb,Concourse E,way/1024742754,high,-90.3564607,38.7374498,168.78,103.57,1329,196
+KSTL_fabric_hangars__trace_fabric_hangar_a.glb,Flight-line fabric hangars,trace/fabric_hangar_a,high,-90.3570926,38.7527133,164.01,180.0,50,26
+KSTL_fabric_hangars__trace_fabric_hangar_b.glb,Flight-line fabric hangars,trace/fabric_hangar_b,high,-90.3561215,38.754241,164.05,270.0,50,26
+KSTL_fabric_hangars__trace_fabric_hangar_c.glb,Flight-line fabric hangars,trace/fabric_hangar_c,high,-90.3555083,38.7506197,164.52,300.96,50,24
+KSTL_fabric_hangars__trace_fabric_hangar_d.glb,Flight-line fabric hangars,trace/fabric_hangar_d,high,-90.3555768,38.750268,164.11,300.96,50,25
+KSTL_fabric_hangars__way_1024742799.glb,Flight-line fabric hangars,way/1024742799,high,-90.353596,38.7502384,168.89,268.01,50,26
+KSTL_fabric_hangars__way_1024742800.glb,Flight-line fabric hangars,way/1024742800,high,-90.3536023,38.7505914,168.75,267.51,50,28
+KSTL_fire_station__way_384130591.glb,Fire station,way/384130591,high,-90.3545785,38.7507724,168.48,357.42,82,30
+KSTL_flightline_hangar__way_176906069.glb,Boeing flight-line hangar,way/176906069,high,-90.3560811,38.7514703,164.44,300.58,152,136
+KSTL_signature_hangars__way_1024742788.glb,Signature Aviation hangars,way/1024742788,medium,-90.3502017,38.7470066,173.31,210.26,18,115
+KSTL_signature_hangars__way_176906065.glb,Signature Aviation hangars,way/176906065,medium,-90.3478573,38.7462213,175.51,210.34,42,129
+KSTL_signature_hangars__way_176906067.glb,Signature Aviation hangars,way/176906067,medium,-90.3485501,38.7465824,175.12,210.96,42,129
+KSTL_signature_hangars__way_176906070.glb,Signature Aviation hangars,way/176906070,medium,-90.3467573,38.7457289,176.58,210.96,46,130
+KSTL_t1_curb_canopies__way_1384713332.glb,Terminal 1 curb canopies,way/1384713332,high,-90.3669933,38.7434305,169.04,108.36,376,66
+KSTL_t1_frontage__way_1024742744.glb,Terminal 1 Frontage,way/1024742744,high,-90.3661907,38.7424919,171.26,122.06,376,67
+KSTL_t1_garage__relation_7887628.glb,Super Park Terminal 1 Garage,relation/7887628,high,-90.3668848,38.7417714,169.07,120.58,180,53
+KSTL_t1_lot_plaza__way_551829605.glb,Terminal 1 Lot Plaza,way/551829605,high,-90.3687562,38.7412799,180.03,30.58,168,57
+KSTL_t1_metrolink__way_1024742642.glb,Terminal 1 MetroLink canopy,way/1024742642,high,-90.3645793,38.7410222,170.19,165.47,44,38
+KSTL_t1_west_ramp__way_176906194.glb,Terminal 1 West Ramp Services,way/176906194,high,-90.3701125,38.7440913,168.62,177.67,306,41
+KSTL_t2_garage__way_28925576.glb,Super Park Terminal 2 Garage,way/28925576,high,-90.3560123,38.7366037,168.95,122.63,26,44
+KSTL_terminal_1__way_25750752.glb,Terminal 1 main building,way/25750752,high,-90.3658397,38.7426111,169.38,129.38,1678,198
+KSTL_terminal_2__way_1024742753.glb,Terminal 2,way/1024742753,high,-90.3551218,38.7370238,168.98,122.51,166,55
+KSTL_tower__way_1024742758.glb,Air traffic control tower,way/1024742758,high,-90.3660282,38.7432738,168.92,31.23,303,54
+KSTL_tower_base__way_478005691.glb,Tower base building,way/478005691,high,-90.3659883,38.7432645,168.85,140.45,52,28
+KSTL_west_hangar__trace_west_hangar.glb,Boeing west hangar,trace/west_hangar,high,-90.3573583,38.7517907,164.29,120.47,38,117

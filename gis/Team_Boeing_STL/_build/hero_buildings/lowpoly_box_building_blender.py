@@ -30,7 +30,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-ATLAS = 2048
+ATLAS = 512               # Boeing's standard: one 512 px texture per model
 OVERHANG, GABLE_OVERHANG, FASCIA = 0.35, 0.25, 0.22
 WALL_TINT = (0.96, 0.97, 1.0, 1.0)         # light grey painted cladding (references/K1H0/main_building.png)
 ROOF_TINT = (1.0, 1.0, 1.0, 1.0)
