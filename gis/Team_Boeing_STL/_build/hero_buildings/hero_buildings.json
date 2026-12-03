@@ -5,7 +5,7 @@
    "slug": "1H0_terminal",
    "name": "Terminal 01",
    "tier": "high",
-   "builder": "terminal",
+   "builder": "hand",
    "ridge": "short",
    "eave": 5.9,
    "rise": 0.7,
@@ -25,19 +25,20 @@
       0.97
      ]
     }
-   ]
+   ],
+   "procedural_builder": "terminal",
+   "notes": "Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original)."
   },
   {
    "slug": "1H0_hangar_1",
    "name": "Hangar 1",
    "tier": "high",
-   "builder": "box_hangar",
+   "builder": "hand",
    "ridge": "long",
    "eave": 6.3,
    "rise": 1.0,
    "door_faces": "WSW",
    "open": 0.4,
-   "sign": "HANGAR 1",
    "buildings": [
     {
      "osm_id": "way/546933885",
@@ -47,13 +48,83 @@
       0.68
      ]
     }
-   ]
+   ],
+   "procedural_builder": "box_hangar",
+   "notes": "Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original)."
+  },
+  {
+   "slug": "1H0_hangar_2",
+   "name": "Hangar 2",
+   "tier": "high",
+   "builder": "hand",
+   "ridge": "long",
+   "eave": 6.3,
+   "rise": 1.0,
+   "door_faces": "WSW",
+   "buildings": [
+    {
+     "osm_id": "way/546933887"
+    }
+   ],
+   "notes": "Beside Hangar 1 in the row by the terminal (OSM name), doors to the apron (WSW) like Hangar 1. Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original).",
+   "procedural_builder": "box_hangar"
+  },
+  {
+   "slug": "1H0_hangar_3",
+   "name": "Hangar 3",
+   "tier": "high",
+   "builder": "hand",
+   "ridge": "long",
+   "eave": 6.3,
+   "rise": 1.0,
+   "door_faces": "WSW",
+   "buildings": [
+    {
+     "osm_id": "way/546933889"
+    }
+   ],
+   "notes": "Third in the row by the terminal (OSM name), doors to the apron (WSW). Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original).",
+   "procedural_builder": "box_hangar"
+  },
+  {
+   "slug": "1H0_hangar_4",
+   "name": "Hangar 4",
+   "tier": "high",
+   "builder": "hand",
+   "ridge": "long",
+   "eave": 6.3,
+   "rise": 1.0,
+   "door_faces": "NNW",
+   "buildings": [
+    {
+     "osm_id": "way/1286391561"
+    }
+   ],
+   "notes": "Behind Hangar 1 (OSM name); its door faces the taxi lane to the north (its west side backs onto Hangar 1). Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original).",
+   "procedural_builder": "box_hangar"
+  },
+  {
+   "slug": "1H0_north_hangar",
+   "name": "North hangar",
+   "tier": "high",
+   "builder": "hand",
+   "ridge": "long",
+   "eave": 7.3,
+   "rise": 1.0,
+   "door_faces": "ENE",
+   "buildings": [
+    {
+     "osm_id": "way/1303144676"
+    }
+   ],
+   "notes": "Unnamed box hangar at the north end (OSM way/1303144676, lidar 8.3 m), door to the paved apron east of it. Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original).",
+   "procedural_builder": "box_hangar"
   },
   {
    "slug": "1H0_box_hangars",
    "name": "Hangars 05-11",
    "tier": "medium",
-   "builder": "box_hangar",
+   "builder": "hand",
    "ridge": "short",
    "eave": 6.5,
    "rise": 0.4,
@@ -121,7 +192,9 @@
       0.85
      ]
     }
-   ]
+   ],
+   "procedural_builder": "box_hangar",
+   "notes": "Low-poly remodel (lowpoly_box_building_blender.py): a box shell with a two-slope roof (26 triangles) measured from its procedural model, on Andrew's repeater-tiler system (CC0 box-profile cladding in light grey; his decal group stamping every window, door, hangar door and sign where the procedural model had them) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original)."
   },
   {
    "slug": "1H0_shade_hangar",
@@ -181,7 +254,7 @@
    "slug": "KSTL_fabric_hangars",
    "name": "Flight-line fabric hangars",
    "tier": "high",
-   "builder": "arched_hangar",
+   "builder": "hand",
    "buildings": [
     {
      "osm_id": "trace/fabric_hangar_a",
@@ -240,13 +313,21 @@
      "osm_id": "way/1024742800",
      "door_faces": "W"
     }
+   ],
+   "procedural_builder": "arched_hangar",
+   "notes": "Low-poly remodel (lowpoly_arch_hangars_blender.py): each hangar is one arched shell (50 triangles) measured from its procedural model (arch, door end and size), textured on Andrew's repeater-tiler system (CC0 Poly Haven polystyrene as weathered white PVC tiled by position; his decal group stamping welded panel seams, rib covers every bay, the hangar door frame over CC0 Poly Haven box-profile steel sheeting, and his personnel door; rain streaks and grime toward the foot; Concrete034 kerb) and baked to its own 2048 px atlas. The procedural models stay hidden in the file. builder 'hand' keeps build_hero_assets_blender.py from rebuilding them (procedural_builder records the original). Replaces the OSM outlines under the traced hangars (way/384130592, 384130593, 384130595, 384130598), which would otherwise show through the shells.",
+   "replaces": [
+    "way/384130592",
+    "way/384130593",
+    "way/384130595",
+    "way/384130598"
    ]
   },
   {
    "slug": "KSTL_fire_station",
    "name": "Fire station",
    "tier": "high",
-   "builder": "fire_station",
+   "builder": "hand",
    "buildings": [
     {
      "osm_id": "way/384130591"
@@ -254,7 +335,8 @@
    ],
    "levels": 2,
    "entrance_faces": "N",
-   "roof_number": "30"
+   "procedural_builder": "fire_station",
+   "notes": "Low-poly remodel (remodel/kstl_fire_station.py): the apparatus hall and office wing as two brick blocks with parapets, the entrance canopy and the radio mast (82 triangles), measured from the procedural model; on Andrew's repeater-tiler system (CC0 Bricks085; his decal group stamping the red-framed sectional apparatus doors, his commercial windows and double entrance doors; charcoal roof) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original)."
   },
   {
    "slug": "KSTL_tower",
@@ -281,24 +363,142 @@
    "reference": "references/KSTL/kstl_close_view.png"
   },
   {
+   "slug": "KSTL_tower_base",
+   "name": "Tower base building",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/478005691"
+    }
+   ],
+   "reference": "references/KSTL/kstl_ge_t1.png",
+   "notes": "The two-storey base building the control tower stands in (lidar roof 9.1 m). Low-poly remodel (remodel/kstl_concourse.py, KSTL_tower_base settings): light precast walls with ribbon windows on both floors, light grey gravel roof, baked by bake_atlas_blender.py."
+  },
+  {
    "slug": "KSTL_terminal_1",
    "name": "Terminal 1 main building",
-   "tier": "medium",
-   "builder": "vaulted_terminal",
+   "tier": "high",
+   "builder": "hand",
    "buildings": [
     {
      "osm_id": "way/25750752"
     }
    ],
-   "entrance_faces": "SW",
-   "peaks_above": 15.5,
-   "levels": 3,
-   "vaults": 4,
-   "gap": 3.0,
-   "spring": 2.5,
-   "power": 0.5,
-   "reference": "references/KSTL/kstl_close_view.png, kstl_far_view.png",
-   "levels_clear": 2.0
+   "reference": "references/KSTL/kstl_close_view.png, kstl_birds_eye.png",
+   "notes": "Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. Yamasaki's four groin vaults (charcoal standing-seam shells, concrete edge arches, curtain-wall lunettes, skylight strips) from remodel/kstl_terminal_1_massing.py: three vaults are mapped in OSM as their own buildings (replaced here), the west one added along the row; the wings at their lidar heights. Replaces the procedural 16,376-triangle model (backup blender/assets/KSTL/backups/KSTL_terminal_1_before_lowpoly_remodel.blend).",
+   "replaces": [
+    "way/176906202",
+    "way/176906197",
+    "way/176906199"
+   ]
+  },
+  {
+   "slug": "KSTL_t1_frontage",
+   "name": "Terminal 1 Frontage",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742744"
+    }
+   ],
+   "reference": "references/KSTL/kstl_close_view.png",
+   "notes": "Unnamed aeroway=terminal in OSM: Terminal 1's landside frontage, the long low ticketing and curbside block along the upper drive in front of the vaults. Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. Replaces four small curbside canopies (OSM building=roof) that its walls cut through.",
+   "replaces": [
+    "way/1024742651",
+    "way/1024742652",
+    "way/1024742655",
+    "way/1024742740"
+   ]
+  },
+  {
+   "slug": "KSTL_t1_garage",
+   "name": "Super Park Terminal 1 Garage",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "relation/7887628"
+    }
+   ],
+   "reference": "NAIP 2022",
+   "notes": "OSM relation/7887628 (amenity=parking, parking=multi-storey). One open level under a rooftop parking deck (lidar 4.6 m): open bays between concrete spandrels, striped deck with parked cars (decals/parking_deck.png). Low-poly remodel (remodel/kstl_concourse.py settings of the same slug), Andrew's repeater-tiler materials baked by bake_atlas_blender.py. The helical ramp tower at its east corner is a clean 20-sided cylinder (clip_massing.py --round)."
+  },
+  {
+   "slug": "KSTL_t1_west_ramp",
+   "name": "Terminal 1 West Ramp Services",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/176906194"
+    }
+   ],
+   "reference": "NAIP 2022",
+   "notes": "Eight unnamed OSM buildings beside Concourse A's apron, ground support equipment parked all round (NAIP): ramp-side service buildings, one group model (group_massing.py), each at its lidar height. Low-poly remodel (remodel/kstl_concourse.py settings of the same slug), Andrew's repeater-tiler materials baked by bake_atlas_blender.py. Each building stands on its own lidar ground.",
+   "replaces": [
+    "way/176906191",
+    "way/176906201",
+    "way/1024742907",
+    "way/1024742909",
+    "way/1024742906",
+    "way/1024742908",
+    "way/1024742905"
+   ]
+  },
+  {
+   "slug": "KSTL_t1_lot_plaza",
+   "name": "Terminal 1 Lot Plaza",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/551829605"
+    }
+   ],
+   "reference": "NAIP 2022",
+   "notes": "Unnamed OSM building and canopies in the surface lot south of the garage: the lot's exit plaza and shelters, one group model (group_massing.py; OSM building=roof outlines as open canopies on posts). Low-poly remodel (remodel/kstl_concourse.py settings of the same slug), Andrew's repeater-tiler materials baked by bake_atlas_blender.py. Each building stands on its own lidar ground.",
+   "replaces": [
+    "way/551823942",
+    "way/551832616",
+    "way/1024767397"
+   ]
+  },
+  {
+   "slug": "KSTL_t1_metrolink",
+   "name": "Terminal 1 MetroLink canopy",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742642"
+    }
+   ],
+   "reference": "NAIP 2022",
+   "notes": "OSM building=roof over the rail line at Terminal 1's east end: the platform canopy of the MetroLink Lambert Airport Terminal 1 station (identified from the tracks under it in NAIP). An open roof on posts at its lidar height (11.2 m over the road), remodel/kstl_concourse.py."
+  },
+  {
+   "slug": "KSTL_t1_curb_canopies",
+   "name": "Terminal 1 curb canopies",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1384713332"
+    }
+   ],
+   "reference": "NAIP 2022",
+   "notes": "Eight OSM building=roof outlines along Terminal 1's curbside drives (canopies and kiosk roofs): one group model of open canopies on posts (group_massing.py), each on its own lidar ground and at its lidar height, clipped clear of Terminal 1, the frontage and the garage (clip_massing.py).",
+   "replaces": [
+    "way/1384760969",
+    "way/1024742653",
+    "way/1024742654",
+    "way/1024742656",
+    "way/1024742657",
+    "way/1024742658",
+    "way/1024742659"
+   ]
   },
   {
    "slug": "KSTL_signature_hangars",
@@ -343,27 +543,113 @@
   {
    "slug": "KSTL_terminal_2",
    "name": "Terminal 2",
-   "tier": "medium",
-   "builder": "concourse_terminal",
+   "tier": "high",
+   "builder": "hand",
    "buildings": [
     {
      "osm_id": "way/1024742753"
     }
    ],
-   "entrance_faces": "SSW"
+   "reference": "references/KSTL/kstl_terminals.png, kstl_ge_t2.png",
+   "notes": "Low-poly remodel (remodel/kstl_concourse.py, KSTL_terminal_2 settings; roof section from the lidar by remodel/kstl_terminal_2_massing.py): concrete lower storeys on Andrew's tiler, glass curtain walls above with curved end walls, one light grey roof sweeping from 18.9 m on the airside to 15.3 m on the landside with overhangs, fascia and skylight rows; baked by bake_atlas_blender.py. Replaces the procedural 1,868-triangle model (backup blender/assets/KSTL/backups/KSTL_terminal_2_before_lowpoly_remodel.blend)."
+  },
+  {
+   "slug": "KSTL_t2_garage",
+   "name": "Super Park Terminal 2 Garage",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/28925576"
+    }
+   ],
+   "reference": "references/KSTL/kstl_ge_t2.png",
+   "notes": "OSM way/28925576 (Super Park Terminal 2 Garage). Two open levels under a rooftop parking deck (lidar 7.1 m): open bays between concrete spandrels, flat striped deck (decals/parking_deck.png); remodel/kstl_concourse.py, baked by bake_atlas_blender.py."
   },
   {
    "slug": "KSTL_arched_hangar",
    "name": "Arched-roof hangar",
-   "tier": "medium",
-   "builder": "arched_hangar",
+   "tier": "high",
+   "builder": "hand",
    "buildings": [
     {
      "osm_id": "way/1024742798"
     }
    ],
    "door_faces": "ESE",
-   "material": "fabric"
+   "material": "fabric",
+   "procedural_builder": "arched_hangar",
+   "notes": "Low-poly remodel (lowpoly_arch_hangars_blender.py): one arched shell (50 triangles) measured from its procedural model, on Andrew's repeater-tiler system (weathered white PVC with welded seams, steel rib covers, blue-grey box-profile door, personnel door, kerb; NAIP shows the roof bright neutral white) baked to a 2048 px atlas. builder 'hand' keeps build_hero_assets_blender.py from rebuilding it (procedural_builder records the original)."
+  },
+  {
+   "slug": "KSTL_concourse_a",
+   "name": "Concourse A",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742760"
+    }
+   ],
+   "reference": "references/KSTL/kstl_terminals.png",
+   "notes": "Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. OSM jet bridges."
+  },
+  {
+   "slug": "KSTL_concourse_b",
+   "name": "Concourse B",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742759"
+    }
+   ],
+   "reference": "references/KSTL/kstl_terminals.png",
+   "notes": "Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. OSM jet bridges."
+  },
+  {
+   "slug": "KSTL_concourse_c",
+   "name": "Concourse C",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742757"
+    }
+   ],
+   "reference": "references/KSTL/kstl_terminals.png",
+   "notes": "Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. OSM jet bridges.",
+   "replaces": [
+    "way/1384713354",
+    "way/1384713355",
+    "way/1384713356"
+   ]
+  },
+  {
+   "slug": "KSTL_concourse_d",
+   "name": "Concourse D",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742756"
+    }
+   ],
+   "reference": "references/KSTL/kstl_terminals.png",
+   "notes": "Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. OSM jet bridges."
+  },
+  {
+   "slug": "KSTL_concourse_e",
+   "name": "Concourse E",
+   "tier": "high",
+   "builder": "hand",
+   "buildings": [
+    {
+     "osm_id": "way/1024742754"
+    }
+   ],
+   "reference": "references/KSTL/kstl_terminals.png",
+   "notes": "Low-poly remodel (_build/hero_buildings/remodel/kstl_concourse.py, set up with setup_remodel_scene_blender.py), Andrew's repeater-tiler materials baked by bake_atlas_blender.py: facade tile, tiled charcoal roof membrane, 1024 px atlas; glazing bands kept 0.9 m+ below every roof, a service door every 47.7 m; blue rooftop units scattered as in the reference photos. OSM jet bridges. Light grey roof, as in kstl_ge_t2.png (the other concourses are charcoal)."
   }
  ],
  "KSUS": [

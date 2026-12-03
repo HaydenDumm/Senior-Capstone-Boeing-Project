@@ -63,21 +63,30 @@ for spec in SPECS:
     with bpy.data.libraries.load(str(asset), link=True, relative=True) as (source, target):
         target.collections = [name for name in source.collections if name.startswith(spec["slug"]+" ")]
     for collection in target.collections:
+        if "placement" not in collection:   # e.g. a hand-made hero's hidden procedural source
+            continue
         x, y, z, heading = collection["placement"]
-        instance = bpy.data.objects.new(f"{spec['name']} [{collection['osm_id']}] [{collection['tier']} hero]", None)
+        tier = collection.get("tier", spec.get("tier"))           # hand-made heroes: from the spec
+        replaces = list(collection.get("replaces", spec.get("replaces", [])))
+        instance = bpy.data.objects.new(f"{spec['name']} [{collection['osm_id']}] [{tier} hero]", None)
         instance.instance_type = "COLLECTION"
         instance.instance_collection = collection
         instance.location = (x, y, z)
         instance.rotation_euler = (0.0, 0.0, heading)
         instance.empty_display_size = 5
         instance["osm_id"] = collection["osm_id"]
-        instance["hero_tier"] = collection["tier"]
+        instance["hero_tier"] = tier
         instance["hero_asset"] = bpy.path.relpath(str(asset))
         heroes.objects.link(instance)
-        original = buildings.get(collection["osm_id"])
-        if original is not None:
-            original["hero"] = spec["slug"]
-            original.hide_render = original.hide_viewport = True
+        # The building it stands for, plus any it absorbs ("replaces", e.g. annexes modelled into a hand-made hero)
+        for osm_id in [collection["osm_id"]]+replaces:
+            original = buildings.get(osm_id)
+            if original is not None:
+                original["hero"] = spec["slug"]
+                original.hide_render = original.hide_viewport = True
+        if collection["osm_id"] not in FOOT:   # hand-made heroes have no generated footprint record
+            placed[spec["slug"]] = placed.get(spec["slug"], 0)+1
+            continue
         ring = FOOT[collection["osm_id"]]["footprint"]
         for other in buildings.values():
             if other.get("building_type") in ("roof", "carport") and inside(ring, *other.location[:2]):

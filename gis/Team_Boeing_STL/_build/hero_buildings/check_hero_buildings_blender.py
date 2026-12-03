@@ -4,8 +4,9 @@ Run after place_hero_buildings_blender.py:
     blender --background blender/<ICAO>/<ICAO>.blend --python check_hero_buildings_blender.py -- <ICAO>
 For every hero instance in 09_HERO_BUILDINGS, each separate piece of its mesh (connected faces) must be either
 grounded (its lowest point at or below the terrain under it, found by casting down onto the terrain mesh) or touching
-(within 6 cm of: corners, edge midpoints or face centres, so flush or slightly embedded
-contacts count) a piece that is, directly or through others. Anything else is floating. Pieces meant to stand on the
+(within 6 cm of: corners, edge midpoints or face centres, so flush or slightly embedded contacts count; or one of
+those points enclosed by the other piece, for parts set deep into one another) a piece that is, directly or through
+others. Anything else is floating. Pieces meant to stand on the
 ground (lowest point at most 15 cm above the floor) but above the terrain under them (a door or post stopping short
 of the ground) are listed too, unless they rest on or in another piece straight below them (a door on its slab, a
 mullion on a podium, a rib end set in a curb).
@@ -22,7 +23,8 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import parse_args  # noqa: E402
 
-args, field = parse_args(__doc__)
+args, field = parse_args(__doc__, lambda p: p.add_argument("--all", action="store_true", help="List every floating piece, not the first 8"))
+SHOW = None if args.all else 8
 terrain = bpy.data.objects[f"{field.icao}_Terrain_10km"]
 terrain_bvh = BVHTree.FromObject(terrain, bpy.context.evaluated_depsgraph_get())
 TOUCH, AT_FLOOR = 0.06, 0.15
@@ -38,12 +40,24 @@ heroes = bpy.data.collections["09_HERO_BUILDINGS"]
 for instance in heroes.objects:
     matrix = instance.matrix_world
     floor = matrix.translation.z
-    for obj in instance.instance_collection.all_objects:
-        if obj.type != "MESH":
-            continue
-        bm = bmesh.new()
-        bm.from_mesh(obj.data)
-        bm.transform(matrix @ obj.matrix_world)
+    # The building's meshes together (a sign panel or a door is held by the wall of another object).
+    meshes = [o for o in instance.instance_collection.all_objects if o.type == "MESH" and len(o.data.polygons)]
+    if not meshes:
+        continue
+    names, bm = [], bmesh.new()
+    for part in meshes:
+        tmp = bmesh.new()
+        tmp.from_mesh(part.data)
+        tmp.transform(matrix @ part.matrix_world)
+        for f in tmp.faces:
+            f.material_index += len(names)
+        names += [m.name if m else "?" for m in part.data.materials] or ["?"]
+        me_ = bpy.data.meshes.new("check tmp")
+        tmp.to_mesh(me_)
+        tmp.free()
+        bm.from_mesh(me_)
+        bpy.data.meshes.remove(me_)
+    if meshes:
         bm.faces.ensure_lookup_table()
         # Pieces: connected faces.
         piece_of, pieces = {}, []
@@ -96,7 +110,22 @@ for instance in heroes.objects:
             if any(A["lo"][i] > B["hi"][i]+TOUCH or B["lo"][i] > A["hi"][i]+TOUCH for i in range(3)):
                 return False
             # Either piece's corners on the other's surface (a truss end on a wall face, a wall corner on a slab).
-            return any(tree(b).find_nearest(c, TOUCH)[0] is not None for c in A["samples"]) or                 any(tree(a).find_nearest(c, TOUCH)[0] is not None for c in B["samples"])
+            if any(tree(b).find_nearest(c, TOUCH)[0] is not None for c in A["samples"]) or \
+                    any(tree(a).find_nearest(c, TOUCH)[0] is not None for c in B["samples"]):
+                return True
+            # Or set deep into it: a corner enclosed by the other piece (a jet-bridge tunnel running into its rotunda
+            # or through the terminal wall, a column inside its wheel bogie).
+            return any(inside(c, b) for c in A["samples"]) or any(inside(c, a) for c in B["samples"])
+
+        def inside(c, k):
+            """Point c is enclosed by piece k: k has a surface above it, and one below it or on both sides of it."""
+            lo, hi = info[k]["lo"], info[k]["hi"]
+            if any(c[i] < lo[i]-TOUCH or c[i] > hi[i]+TOUCH for i in range(3)):
+                return False
+            t = tree(k)
+            hit = lambda d: t.ray_cast(c, Vector(d), 1000.0)[0] is not None
+            return hit((0, 0, 1)) and (hit((0, 0, -1)) or (hit((1, 0, 0)) and hit((-1, 0, 0))) or
+                                       (hit((0, 1, 0)) and hit((0, -1, 0))))
         supported = {k for k, piece in enumerate(info) if piece["grounded"]}
         frontier = list(supported)
         while frontier:
@@ -109,7 +138,7 @@ for instance in heroes.objects:
 
         def material(k):
             index = info[k]["members"][0].material_index
-            return obj.data.materials[index].name if index < len(obj.data.materials) else "?"
+            return names[index] if index < len(names) else "?"
         def resting(k):
             """Lowest corners of piece k sit on another piece straight below them."""
             mid = (info[k]["lo"]+info[k]["hi"])/2
@@ -133,15 +162,15 @@ for instance in heroes.objects:
             return False
         short = [k for k in range(len(info)) if not info[k]["grounded"] and info[k]["lo"].z <= floor+AT_FLOOR
                  and info[k]["gap"] > 0.02 and k in supported and not resting(k)]
-        triangles = sum(len(p.vertices)-2 for p in obj.data.polygons)
+        triangles = sum(len(p.vertices)-2 for part in meshes for p in part.data.polygons)
         status = "OK" if not floating else "FAIL"
         print(f"{status:4s} {instance.name[:60]:60s} {triangles:6d} tris  {len(info):4d} pieces"
               f"  floating {len(floating)}  short of ground {len(short)}", flush=True)
-        for k in floating[:8]:
+        for k in floating[:SHOW]:
             c = (info[k]["lo"]+info[k]["hi"])/2
             print(f"      floating piece at ({c.x:.1f}, {c.y:.1f}, {info[k]['lo'].z-floor:+.2f} m above floor)"
                   f" size {(info[k]['hi']-info[k]['lo']).to_tuple(2)}: {material(k)}", flush=True)
-        for k in short[:8]:
+        for k in short[:SHOW]:
             c = (info[k]["lo"]+info[k]["hi"])/2
             print(f"      stops {info[k]['gap']:.2f} m above the terrain at ({c.x:.1f}, {c.y:.1f}): {material(k)}", flush=True)
         failures += len(floating)

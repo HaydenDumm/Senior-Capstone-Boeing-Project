@@ -219,22 +219,24 @@ def spread_limbs(t, base, count, length, tilt, r0, clump_r, squash=0.8, sub_clum
 
 def white_oak(t, far):
     if far:
-        t.limb((0, 0, 0), (0, 0, 6), 0.5, 0.35, 4)
+        t.limb((0, 0, 0), (0, 0, 9.5), 0.5, 0.25, 4)       # into the crown: no leaves floating off the wood
         for c, r in (((0, 0, 9.5), 8.5), ((4, 2, 8.5), 5.0), ((-4, -2, 9.0), 5.0)):
             t.clump(c, r, 0.7, cards=4, size=1.15)
         return
     t.limb((0, 0, -0.3), (0, 0, 5.5), 0.55, 0.40, 10)
     spread_limbs(t, (0, 0, 5.0), 5, 9.0, 0.95, 0.30, 4.3, squash=0.72, sub_clumps=1)
+    t.limb((0, 0, 5.3), (0, 0, 15.0), 0.32, 0.10, 6)          # leader into the top clumps
     t.clump((0, 0, 13.5), 5.2, 0.75)
     t.clump((0, 0, 16.0), 3.6, 0.8)
 
 
 def sugar_maple(t, far):
     if far:
-        t.limb((0, 0, 0), (0, 0, 5), 0.4, 0.3, 5)
+        t.limb((0, 0, 0), (0, 0, 14.0), 0.4, 0.18, 5)
         t.clump((0, 0, 15.5), 7.0, 1.2, cards=6, size=1.15)
         return
     t.limb((0, 0, -0.3), (0, 0, 7.0), 0.42, 0.28, 10)
+    t.limb((0, 0, 6.8), (0, 0, 17.5), 0.27, 0.08, 6)          # leader into the stacked clumps
     spread_limbs(t, (0, 0, 4.5), 6, 7.5, 0.48, 0.22, 3.4, squash=1.0, sub_clumps=1)
     for z, r in ((11.5, 5.2), (15.0, 4.6), (18.5, 3.2)):
         t.clump((t.rng.uniform(-0.6, 0.6), t.rng.uniform(-0.6, 0.6), z), r, 1.0)
@@ -242,11 +244,11 @@ def sugar_maple(t, far):
 
 def eastern_red_cedar(t, far):
     if far:
-        t.limb((0, 0, 0), (0, 0, 2.0), 0.2, 0.15, 4)
+        t.limb((0, 0, 0), (0, 0, 9.0), 0.2, 0.04, 4)
         for z, r in ((2.6, 2.1), (5.0, 1.6), (7.4, 1.0), (9.2, 0.6)):
             t.clump((0, 0, z), r, 1.2, cards=3, size=1.6)
         return
-    t.limb((0, 0, -0.2), (0, 0, 7.0), 0.20, 0.06, 8)
+    t.limb((0, 0, -0.2), (0, 0, 9.3), 0.20, 0.03, 8)          # up to the tip clump
     for z, r in ((2.0, 2.1), (3.6, 1.9), (5.1, 1.55), (6.5, 1.2), (7.8, 0.85), (8.9, 0.5)):
         t.clump((t.rng.uniform(-0.15, 0.15), t.rng.uniform(-0.15, 0.15), z), r, 1.15, cards=int(r*14), size=1.25)
     t.clump((0, 0, 9.5), 0.5, 1.4, cards=3, size=1.4)
@@ -255,7 +257,7 @@ def eastern_red_cedar(t, far):
 def american_sycamore(t, far):
     lean = Vector((0.6, 0.2, 0))
     if far:
-        t.limb((0, 0, 0), lean+Vector((0, 0, 10)), 0.6, 0.4, 5)
+        t.limb((0, 0, 0), lean+Vector((0, 0, 17)), 0.6, 0.25, 5)
         for c, r in (((1, 0, 18), 7.0), ((-3, 2, 15), 4.5), ((4, -2, 21), 4.0)):
             t.clump(c, r, 0.9, cards=4, size=1.15)
         return
@@ -266,16 +268,18 @@ def american_sycamore(t, far):
         t.limb(top, end, 0.32, 0.12, 7)
         t.clump(end, t.rng.uniform(3.4, 4.2), 0.85)
         t.clump(top.lerp(end, 0.6)+Vector((0.8, 0.4, 0.6)), 2.6, 0.85)
+    t.limb(top, top+Vector((0.5, 0, 12.5)), 0.4, 0.12, 6)       # leader into the top clump
     t.clump(top+Vector((0.5, 0, 14.0)), 3.2, 0.9)
 
 
 def flowering_dogwood(t, far):
     if far:
-        t.limb((0, 0, 0), (0, 0, 2), 0.14, 0.1, 5)
+        t.limb((0, 0, 0), (0, 0, 4.4), 0.14, 0.06, 5)
         t.clump((0, 0, 4.6), 3.6, 0.55, cards=5, size=1.15)
         return
     t.limb((0, 0, -0.2), (0, 0, 1.6), 0.14, 0.11, 8)
     spread_limbs(t, (0, 0, 1.5), 4, 2.8, 0.9, 0.08, 1.6, squash=0.45, sub_clumps=0)
+    t.limb((0, 0, 1.5), (0, 0, 5.8), 0.1, 0.03, 5)            # leader into the upper tiers
     for z, r, spread in ((3.4, 2.0, 1.4), (4.9, 1.8, 0.9), (6.2, 1.2, 0.3)):
         for k in range(3 if spread > 0.5 else 1):
             a = 2*math.pi*k/3+t.rng.uniform(-0.4, 0.4)

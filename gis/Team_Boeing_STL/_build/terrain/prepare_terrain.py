@@ -6,6 +6,8 @@ Writes _working/terrain/<ICAO>/:
   <ICAO>_terrain_data.npz         the same heights as an array
   <ICAO>_terrain_metadata.json    origin, bounds and draped FAA runway outlines
   <ICAO>_mesh_triangles.npz       20 m Blender terrain mesh, two triangles per grid square
+  <ICAO>_lidar_delta.npz          how far the 2017 lidar ground moved the DEM (lidar_ground.py), on the 10 m grid
+The DEM GeoTIFF stays the USGS DEM; the heights, mesh and runway outlines use it with the lidar ground blended in.
 """
 import json
 import sys
@@ -16,6 +18,7 @@ from osgeo import gdal, osr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from airfield import ROOT, parse_args  # noqa: E402
+from lidar_ground import blend, lidar_delta  # noqa: E402
 
 gdal.UseExceptions()
 osr.UseExceptions()
@@ -51,6 +54,14 @@ if not np.all(np.isfinite(height) & (height != -999999)):
 assert height.shape == (1000, 1000), height.shape
 geotransform = dem.GetGeoTransform()
 vertical_origin = float(round(float(height[500, 500]) / 10) * 10)
+# The 2012 DEM is metres off around the airfield (KSTL runway ends up to 16 m from the FAA survey); the 2017 lidar
+# ground replaces it inside the lidar coverage, fading back to the DEM outside (lidar_ground.py). The origin above is
+# taken before this, so re-running keeps every scene's origin. The change is saved for warp_to_lidar_blender.py.
+lidar = lidar_delta(ROOT, field.icao, geotransform, height.shape)
+delta = blend(height.astype(np.float64), lidar) if lidar is not None else np.zeros(height.shape)
+height = (height + delta).astype(np.float32)
+np.savez_compressed(field.working("lidar_delta.npz"), delta=delta.astype(np.float32), geotransform=np.array(geotransform),
+                    origin=np.array([origin_east, origin_north, vertical_origin]))
 
 def sample_height(easting, northing):
     col = (easting - geotransform[0]) / 10 - 0.5
@@ -90,6 +101,8 @@ triangles = np.stack((np.stack((tl,bl,br),-1), np.stack((tl,br,tr),-1)), axis=2)
 metadata = {
     "airport": field.icao, "crs": "EPSG:32615", "horizontal_units": "metres",
     "vertical_units": "metres", "vertical_datum": "NAVD88 (USGS 1/3 arc-second DEM specification)",
+    "lidar_ground": ("2017 USGS lidar ground blended in (lidar_ground.py): change "
+                     f"{float(delta.min()):+.2f} to {float(delta.max()):+.2f} m") if lidar is not None else "none",
     "source_files": [str(p.relative_to(ROOT)) for p in sources],
     "crop_bounds_utm": bounds, "geotransform": list(geotransform),
     "origin_easting": origin_east, "origin_northing": origin_north,
