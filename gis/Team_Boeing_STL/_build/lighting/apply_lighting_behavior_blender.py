@@ -200,7 +200,7 @@ def preflight(root, icao, scene):
         raise RuntimeError('Missing generated lighting. Run the placement script first.')
     if scene.get('airport_lighting_behavior_version') or any(c.name.startswith(PREFIX) for c in bpy.data.collections):
         raise RuntimeError('Behavior already added in memory. Reopen the original lighting preview from disk.')
-    path = root/'gis/Team_Boeing_STL/_working/terrain'/icao/f'{icao}_lighting_blender.json'
+    path = root/'gis/Team_Boeing_STL/_working/terrain'/icao/f'{icao}_lighting_preview.json'
     data = json.loads(path.read_text(encoding='utf-8'))
     if data.get('schema_version') != 1 or data.get('airport') != icao or data.get('crs') != 'EPSG:32615':
         raise ValueError('Wrong prepared lighting file')
