@@ -80,7 +80,7 @@ def beam_colors(f):
 
 
 def read_plan(work, icao, scene):
-    data = json.loads((work/f'{icao}_lighting_blender.json').read_text(encoding='utf-8'))
+    data = json.loads((work/f'{icao}_lighting_preview.json').read_text(encoding='utf-8'))
     if data.get('schema_version') != 1 or data.get('airport') != icao or data.get('crs') != 'EPSG:32615':
         raise ValueError('Wrong lighting JSON version, airport or CRS')
     if data['summary'].get('plan_only'):
