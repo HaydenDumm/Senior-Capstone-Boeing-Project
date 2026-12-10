@@ -1,0 +1,305 @@
+{
+  "KSTL": {
+    "folder": "Data\\Culture\\Airfields_Boeing\\st_louis_lambert_intl_KSTL",
+    "files": {
+      "airfield_surfaces": 324,
+      "airfield_markings": 466,
+      "airfield_taxi_edgelights": 2128,
+      "cultural_models": 31
+    },
+    "mappings": {
+      "airfield_surfaces": {
+        "APRON CONC -> taxiway/concrete/layer 10": 12,
+        "TAXIWAY CONC -> taxiway/concrete/layer 10": 124,
+        "RUNWAY_SHOULDER ASPH -> taxiway/asphalt/layer 8": 54,
+        "TAXIWAY_SHOULDER ASPH -> taxiway/asphalt/layer 8": 128,
+        "STOPWAY blank -> NAIP land cover -> taxiway/concrete/layer 10": 4,
+        "STOPWAY blank -> NAIP land cover -> taxiway/asphalt/layer 8": 2
+      },
+      "airfield_markings": {
+        "TWY_CENTERLINE SOLID 6 in -> taxi_centerlines wid 0.15": 243,
+        "TAXILANE_CENTERLINE SOLID 6 in -> taxi_centerlines wid 0.15": 29,
+        "HOLD_RUNWAY HOLD_4LINE 12 in -> holdline wid 2.13": 54,
+        "TWY_EDGE DOUBLE_SOLID 6 in -> taxi_edgelines wid 0.15": 101,
+        "TWY_EDGE_DASHED DOUBLE_DASHED_15_25 6 in -> taxi_edgelines wid 0.15": 36,
+        "TAXILANE_CENTERLINE SOLID (width and style blank: FAA standard 6 in assumed) 6 in -> taxi_centerlines wid 0.15": 3
+      },
+      "airfield_taxi_edgelights": {
+        "TAXIWAY EDGE BLUE -> rgb 0,0,255": 2128
+      },
+      "BCD_Runways": {
+        "06/24 CONC -> SURFACE CON": 1,
+        "11/29 CONC -> SURFACE CON": 1,
+        "12L/30R CONC -> SURFACE CON": 1,
+        "12R/30L CONC -> SURFACE CON": 1
+      }
+    },
+    "left_out": {
+      "Marking_Lines HOLD_INTERMEDIATE DASHED_SINGLE (no Boeing marking type)": 2,
+      "Marking_Lines HOLD_LAHSO HOLD_4LINE (no Boeing marking type)": 4,
+      "Marking_Lines NON_MOVEMENT_BOUNDARY SOLID_DASHED_PAIR (no Boeing marking type)": 17,
+      "Marking_Lines HOLD_ILS ILS_LADDER (no Boeing marking type)": 9
+    },
+    "notes": [
+      "flatten_tan not written: runway ends span 27.2 m of elevation, so one flat elevation would bury or lift runways; keep the IG's terrain (or our DEM) here.",
+      "beacons not written: the team's Rotating_Beacon layer has no feature yet (ADIP beacon: White and Green)."
+    ],
+    "lighting_todo": [
+      {
+        "runway": "06/24",
+        "end": "24",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "MALS",
+        "vgsi": "P4L",
+        "centerline": "",
+        "tdz": "",
+        "reil": ""
+      },
+      {
+        "runway": "06/24",
+        "end": "06",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "MALSR",
+        "vgsi": "P4R",
+        "centerline": "",
+        "tdz": "",
+        "reil": ""
+      },
+      {
+        "runway": "11/29",
+        "end": "29",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "ALSF2",
+        "vgsi": "P4L",
+        "centerline": "Y",
+        "tdz": "Y",
+        "reil": ""
+      },
+      {
+        "runway": "11/29",
+        "end": "11",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "ALSF2",
+        "vgsi": "P4R",
+        "centerline": "Y",
+        "tdz": "Y",
+        "reil": ""
+      },
+      {
+        "runway": "12L/30R",
+        "end": "30R",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "ALSF2",
+        "vgsi": "P4R",
+        "centerline": "Y",
+        "tdz": "Y",
+        "reil": ""
+      },
+      {
+        "runway": "12L/30R",
+        "end": "12L",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "ALSF2",
+        "vgsi": "P4R",
+        "centerline": "Y",
+        "tdz": "Y",
+        "reil": "N"
+      },
+      {
+        "runway": "12R/30L",
+        "end": "30L",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "MALSR",
+        "vgsi": "P4R",
+        "centerline": "Y",
+        "tdz": "N",
+        "reil": "N"
+      },
+      {
+        "runway": "12R/30L",
+        "end": "12R",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "MALSR",
+        "vgsi": "P4L",
+        "centerline": "Y",
+        "tdz": "Y",
+        "reil": ""
+      }
+    ]
+  },
+  "KSUS": {
+    "folder": "Data\\Culture\\Airfields_Boeing\\spirit_of_st_louis_KSUS",
+    "files": {
+      "airfield_surfaces": 70,
+      "airfield_markings": 266,
+      "airfield_taxi_edgelights": 1175,
+      "cultural_models": 1,
+      "flatten_tan": 1
+    },
+    "mappings": {
+      "airfield_surfaces": {
+        "TAXIWAY PAVED -> NAIP land cover -> taxiway/concrete/layer 10": 47,
+        "APRON CONC -> taxiway/concrete/layer 10": 22,
+        "STOPWAY blank -> NAIP land cover -> taxiway/concrete/layer 10": 1
+      },
+      "airfield_markings": {
+        "TWY_CENTERLINE SOLID 6 in -> taxi_centerlines wid 0.15": 146,
+        "HOLD_RUNWAY HOLD_4LINE 12 in -> holdline wid 2.13": 18,
+        "TWY_EDGE DOUBLE_SOLID 6 in -> taxi_edgelines wid 0.15": 73,
+        "TWY_EDGE_DASHED DOUBLE_DASHED_15_25 6 in -> taxi_edgelines wid 0.15": 29
+      },
+      "airfield_taxi_edgelights": {
+        "TAXIWAY EDGE BLUE -> rgb 0,0,255": 1175
+      },
+      "BCD_Runways": {
+        "08L/26R ASPH -> SURFACE ASP": 1,
+        "08R/26L CONC -> SURFACE CON": 1
+      }
+    },
+    "left_out": {},
+    "notes": [
+      "beacons not written: the team's Rotating_Beacon layer has no feature yet (ADIP beacon: White and Green).",
+      "ARPT_IDENT (DAFIF id) unknown for KSUS; left blank. KSTL's US57035 comes from Boeing's BCD_ArrestingGear.shp."
+    ],
+    "lighting_todo": [
+      {
+        "runway": "08L/26R",
+        "end": "26R",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "MED",
+        "approach": "",
+        "vgsi": "V2L",
+        "centerline": "",
+        "tdz": "",
+        "reil": ""
+      },
+      {
+        "runway": "08L/26R",
+        "end": "08L",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "MED",
+        "approach": "",
+        "vgsi": "P4L",
+        "centerline": "",
+        "tdz": "",
+        "reil": ""
+      },
+      {
+        "runway": "08R/26L",
+        "end": "26L",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "MALSR",
+        "vgsi": "V2L",
+        "centerline": "Y",
+        "tdz": "N",
+        "reil": "N"
+      },
+      {
+        "runway": "08R/26L",
+        "end": "08R",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "HIGH",
+        "approach": "MALSR",
+        "vgsi": "V2R",
+        "centerline": "Y",
+        "tdz": "N",
+        "reil": ""
+      }
+    ]
+  },
+  "1H0": {
+    "folder": "Data\\Culture\\Airfields_Boeing\\creve_coeur_1H0",
+    "files": {
+      "airfield_surfaces": 6,
+      "airfield_markings": 62,
+      "airfield_taxi_edgelights": 0,
+      "cultural_models": 14
+    },
+    "mappings": {
+      "airfield_surfaces": {
+        "TAXIWAY PAVED -> NAIP land cover -> taxiway/concrete/layer 10": 3,
+        "APRON CONC -> taxiway/concrete/layer 10": 2,
+        "APRON blank -> NAIP land cover -> taxiway/concrete/layer 10": 1
+      },
+      "airfield_markings": {
+        "TWY_CENTERLINE SOLID 6 in -> taxi_centerlines wid 0.15": 43,
+        "TAXILANE_CENTERLINE SOLID 6 in -> taxi_centerlines wid 0.15": 3,
+        "HOLD_RUNWAY HOLD_4LINE 12 in -> holdline wid 2.13": 5,
+        "TWY_EDGE DOUBLE_SOLID 6 in -> taxi_edgelines wid 0.15": 9,
+        "TWY_EDGE_DASHED DOUBLE_DASHED_15_25 6 in -> taxi_edgelines wid 0.15": 2
+      },
+      "BCD_Runways": {
+        "07/25 TURF -> SURFACE TRF": 1,
+        "16/34 CONC -> SURFACE CON": 1
+      }
+    },
+    "left_out": {},
+    "notes": [
+      "flatten_tan not written: runway ends span 5.0 m of elevation, so one flat elevation would bury or lift runways; keep the IG's terrain (or our DEM) here.",
+      "beacons not written: the team's Rotating_Beacon layer has no feature yet (ADIP beacon: White and Green).",
+      "ARPT_IDENT (DAFIF id) unknown for 1H0; left blank. KSTL's US57035 comes from Boeing's BCD_ArrestingGear.shp."
+    ],
+    "lighting_todo": [
+      {
+        "runway": "07/25",
+        "end": "25",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "NONE",
+        "approach": "",
+        "vgsi": "",
+        "centerline": "",
+        "tdz": "",
+        "reil": ""
+      },
+      {
+        "runway": "07/25",
+        "end": "07",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "NONE",
+        "approach": "",
+        "vgsi": "",
+        "centerline": "",
+        "tdz": "",
+        "reil": ""
+      },
+      {
+        "runway": "16/34",
+        "end": "34",
+        "field": "HLGT_SYS_1..10",
+        "edge_lights": "MED",
+        "approach": "",
+        "vgsi": "P4L",
+        "centerline": "",
+        "tdz": "",
+        "reil": "Y"
+      },
+      {
+        "runway": "16/34",
+        "end": "16",
+        "field": "LLGT_SYS_1..10",
+        "edge_lights": "MED",
+        "approach": "",
+        "vgsi": "P4L",
+        "centerline": "",
+        "tdz": "",
+        "reil": "Y"
+      }
+    ]
+  },
+  "features_without_geometry_skipped": {
+    "KSTL Surfaces": 33,
+    "KSTL Marking_Lines": 11,
+    "1H0 Surfaces": 3,
+    "1H0 Marking_Lines": 2
+  },
+  "BCD_Runways": 8
+}

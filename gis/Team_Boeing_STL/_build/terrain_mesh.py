@@ -46,8 +46,9 @@ class TerrainMesh:
         return transform(transformer(32615, 4326).transform, transform(
             lambda x,y,z=None:(np.asarray(x)+self.origin[0],np.asarray(y)+self.origin[1]), geom))
 
-    def features(self, path, root):
-        """Yield ({source_file, source_fid, attributes}, local geometry) for every feature; nothing if the file is missing."""
+    def features(self, path, root, repair=False):
+        """Yield ({source_file, source_fid, attributes}, local geometry) for every feature; nothing if the file is missing.
+        Features without geometry are skipped; an invalid geometry raises, or with repair=True is made valid."""
         if not path.exists():
             return
         ds = ogr.Open(str(path), 0)
@@ -55,9 +56,13 @@ class TerrainMesh:
         crs = layer.GetSpatialRef().ExportToWkt()
         for feature in layer:
             attrs = {field.GetName():feature.GetField(field.GetName()) for field in layer.schema}
+            if feature.GetGeometryRef() is None:
+                continue
             geom = shape(json.loads(feature.GetGeometryRef().ExportToJson()))
             if not geom.is_valid:
-                raise ValueError(f"Invalid GIS feature {path.name} {feature.GetFID()}")
+                if not repair:
+                    raise ValueError(f"Invalid GIS feature {path.name} {feature.GetFID()}")
+                geom = shapely.make_valid(geom)
             yield ({"source_file":str(path.relative_to(root)),"source_fid":feature.GetFID(),"attributes":attrs},
                    self.local(geom, crs))
 

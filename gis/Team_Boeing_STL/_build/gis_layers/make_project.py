@@ -28,7 +28,7 @@ if STANDALONE:
     app.initQgis()
 
 ROOT = Path(sys.argv[1] if STANDALONE and len(sys.argv) > 1 else Path(__file__).resolve().parents[2])
-AF = ROOT / "St_Louis" / "Airports"
+AF = ROOT / "St_Louis" / "Data" / "Culture" / "Airfields_Boeing"  # <ICAO>/Vectors/*.gpkg
 
 BASEMAPS = [  # (name, url, zmax, visible) - from the design doc "Map Services" list
     ("ArcGIS World Imagery", "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", 19, True),
@@ -153,7 +153,7 @@ def build():
         for gname, kinds in GROUPS.items():
             g = g_af.addGroup(gname)
             for kind in kinds:
-                f = AF / icao / f"{icao}_{kind}.gpkg"
+                f = AF / icao / "Vectors" / f"{icao}_{kind}.gpkg"
                 if not f.exists():
                     continue
                 lay = QgsVectorLayer(f"{f}|layername={f.stem}", f"{icao} {kind.replace('_', ' ')}", "ogr")

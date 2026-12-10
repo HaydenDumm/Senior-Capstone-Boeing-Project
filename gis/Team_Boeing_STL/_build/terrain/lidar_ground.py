@@ -80,7 +80,7 @@ if __name__ == "__main__":
     utm = osr.SpatialReference()
     utm.ImportFromEPSG(32615)
     utm.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-    ends = ogr.Open(str(ROOT / f"St_Louis/Airports/{field.icao}/{field.icao}_Runway_Ends.gpkg"))
+    ends = ogr.Open(str(field.vectors / f"{field.icao}_Runway_Ends.gpkg"))
     layer = ends.GetLayer()
     to_utm = osr.CoordinateTransformation(layer.GetSpatialRef(), utm)
     for f in layer:

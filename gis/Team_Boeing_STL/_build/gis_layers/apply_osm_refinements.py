@@ -22,7 +22,7 @@ from shapely.ops import unary_union
 
 FT = 0.3048
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[2]
-AF = ROOT / "St_Louis" / "Airports"
+AF = ROOT / "St_Louis" / "Data" / "Culture" / "Airfields_Boeing"  # <ICAO>/Vectors/*.gpkg
 OSM = ROOT / "_working" / "OSM"
 # measured on Esri World Imagery 2026-10-06 (twy B KSTL 75 ft; twy A KSUS 50 ft; twy F KSUS 35 ft; 1H0 35 ft)
 TWY_WIDTH_FT = {"KSTL": lambda d_main_ft: 75, "KSUS": lambda d_main_ft: 50 if d_main_ft < 700 else 35,
@@ -32,7 +32,7 @@ OSM_SRC = "OpenStreetMap (ODbL) {}"
 
 
 def vec(icao, layer):
-    return AF / icao / f"{icao}_{layer}.gpkg"
+    return AF / icao / "Vectors" / f"{icao}_{layer}.gpkg"
 
 
 def read(p):

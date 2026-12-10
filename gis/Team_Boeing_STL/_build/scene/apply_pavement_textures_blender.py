@@ -32,8 +32,10 @@ SLAB = 7.5
 MATERIALS = {"Runway - weathered concrete (procedural)": ("Concrete034", 2.5, 0.30, 0.35, "runway"),
              "Runway - asphalt (procedural)": ("Asphalt033", 2.5, 0.09, 0.5, "asphalt runway"),
              "Taxiway - draft concrete": ("Concrete034", 2.5, 0.27, 0.35, "taxiway"),
-             "Apron - draft concrete": ("Concrete034", 2.5, 0.32, 0.35, "apron")}
-UV_MAPS = {"runway": "Runway metres", "asphalt runway": "Runway metres", "taxiway": "Pavement metres", "apron": "Pavement metres"}
+             "Apron - draft concrete": ("Concrete034", 2.5, 0.32, 0.35, "apron"),
+             "Taxiway - asphalt": ("Asphalt033", 2.5, 0.09, 0.5, "asphalt taxiway")}   # team GIS asphalt taxiways, shoulders
+UV_MAPS = {"runway": "Runway metres", "asphalt runway": "Runway metres", "taxiway": "Pavement metres", "apron": "Pavement metres",
+           "asphalt taxiway": "Pavement metres"}
 args, field = parse_args(__doc__)
 path = Path(bpy.data.filepath)
 assert path.name == f"{field.icao}.blend", f"Open blender/{field.icao}/{field.icao}.blend, not {path.name}"
@@ -48,7 +50,7 @@ turned = 0
 for obj in bpy.data.objects:
     if obj.type != "MESH" or obj.library or not obj.data.materials:
         continue
-    if obj.data.materials[0] is None or obj.data.materials[0].name not in ("Taxiway - draft concrete", "Apron - draft concrete"):
+    if obj.data.materials[0] is None or obj.data.materials[0].name not in ("Taxiway - draft concrete", "Apron - draft concrete", "Taxiway - asphalt"):
         continue
     mesh = obj.data
     layer = mesh.uv_layers.get("Pavement metres")
@@ -89,7 +91,7 @@ def pavement(name, texture, tile, brightness, saturation, kind):
     colour = g.variation(g.tint(grain, value, saturation), 60, 0.07)
     relief = g.node("ShaderNodeRGBToBW", Color=grain).outputs["Val"]
     rough = 0.85
-    if kind != "asphalt runway":
+    if not kind.startswith("asphalt"):   # concrete only: asphalt has no slab joints
         # Slabs: each its own shade; sealed joints between them.
         cell = g.node("ShaderNodeCombineXYZ", X=m("FLOOR", m("DIVIDE", u, SLAB)), Y=m("FLOOR", m("DIVIDE", v, SLAB)))
         noise = g.nodes.new("ShaderNodeTexWhiteNoise")

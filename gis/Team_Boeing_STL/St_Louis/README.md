@@ -4,8 +4,10 @@ Everything for the three airports: **Lambert (KSTL)**, **Spirit of St. Louis (KS
 
 ## Folders
 
-- **`Airports/KSTL`, `Airports/KSUS`, `Airports/1H0`**: each airport's own layers: runways, taxiways, aprons, boundary, runway markings and numbers, lighting, approach lights, PAPIs and navaids.
+- **`Data/Culture/Airfields_Boeing/<airport>/`** (KSTL, KSUS, 1H0): each airport's current data.
+  - **`Vectors/`**: the airport's own layers: runways, taxiways, aprons, shoulders, boundary, runway markings and numbers, taxiway lines, lighting, approach lights, PAPIs and navaids.
   - **`Models/`**: the detailed building models as `.glb` files (they open in Windows 3D Viewer or a web browser), plus `<airport>_models.csv` giving each model's location, elevation and heading.
+- **`Airports/`**: an older copy of the airport layers, kept for reference; nothing reads it any more.
 - **`Elevation/`**: ground elevation (metres) on a 10 m grid for each airport's 10 × 10 km area, from USGS.
 - **`Imagery/`**: 1 m aerial photos (USDA NAIP 2022) of each airport's area.
 - **`OSM/`**: OpenStreetMap data for each airport's area:

@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ROOT.parent.parent
 # The delivery: one folder per airport for its own data, one folder for each kind of area-wide data.
 DELIVERY = ROOT / "St_Louis"
-AIRPORTS = DELIVERY / "Airports"      # <ICAO>/*.gpkg airfield layers, <ICAO>/Models
+# The team's airfield data (the one current copy): <ICAO>/Vectors/*.gpkg layers, <ICAO>/Models exported .glb models.
+TEAM_DATA = DELIVERY / "Data/Culture/Airfields_Boeing"
 ELEVATION = DELIVERY / "Elevation"    # USGS tile and the 10 m DEM of each airport's area
 IMAGERY = DELIVERY / "Imagery"        # NAIP mosaics
 OSM_DELIVERY = DELIVERY / "OSM"       # Buildings, Roads, Waterbodies
@@ -32,7 +33,8 @@ ROAD_WIDTH = {"motorway":11, "trunk":10, "primary":9, "secondary":8, "tertiary":
 class Airfield:
     def __init__(self, icao, work=None):
         self.icao = icao
-        self.vectors = AIRPORTS / icao
+        self.vectors = TEAM_DATA / icao / "Vectors"
+        self.models = TEAM_DATA / icao / "Models"
         self.osm = ROOT / "_working/OSM" / icao
         self.work = Path(work).resolve() if work else ROOT / "_working/terrain" / icao
 

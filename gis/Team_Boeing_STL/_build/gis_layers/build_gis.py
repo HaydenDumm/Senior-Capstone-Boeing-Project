@@ -639,16 +639,16 @@ def build_airfield(icao, loc, fidelity, vec_dir: Path, catalog: list):
 
 def main():
     root = OUT / PROJECT
-    # Delivery layout: Airports/<ICAO> for each airport's own layers; Elevation, Imagery and OSM cover the area.
+    # Delivery layout: Data/Culture/Airfields_Boeing/<ICAO>/Vectors for each airport's own layers; Elevation, Imagery and OSM cover the area.
     data = root / GAMING
-    af_root = data / "Airports"
-    for folder in [af_root / icao for icao in AIRFIELDS]+[data / "Elevation", data / "Imagery", data / "OSM"]:
+    af_root = data / "Data" / "Culture" / "Airfields_Boeing"
+    for folder in [af_root / icao / "Vectors" for icao in AIRFIELDS]+[data / "Elevation", data / "Imagery", data / "OSM"]:
         folder.mkdir(parents=True, exist_ok=True)
 
     catalog, summary = [], {}
     centers = {}
     for icao, (loc, fid) in AIRFIELDS.items():
-        summary[icao] = build_airfield(icao, loc, fid, af_root / icao, catalog)
+        summary[icao] = build_airfield(icao, loc, fid, af_root / icao / "Vectors", catalog)
         # main runway = longest paved
         set_local_tm(ADIP[loc]["arpLongitude"], ADIP[loc]["arpLatitude"])
         rws = [r for r in ADIP[loc]["runways"] if r["surfaceType"] not in ("TURF",)]

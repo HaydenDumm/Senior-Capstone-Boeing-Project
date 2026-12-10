@@ -1,7 +1,7 @@
 """Export an airfield's detailed building models (build_hero_assets_blender.py) to the delivery as glTF (.glb).
 
 Run: blender --background --factory-startup --python export_models_blender.py -- <ICAO>
-Writes St_Louis/Airports/<ICAO>/Models/<slug>__<osm id>.glb, one file per building, and
+Writes St_Louis/Data/Culture/Airfields_Boeing/<ICAO>/Models/<slug>__<osm id>.glb, one file per building, and
 <ICAO>_models.csv giving each one's place in the world. A .glb opens in Windows 3D Viewer, web browsers and most
 simulation tools, without Blender. The Blender materials are procedural, so for export each one becomes a plain
 material: its colour, and its texture (if it has one) tinted the way the Blender material tints it, at 512 px.
@@ -23,7 +23,7 @@ from airfield import PROJECT, parse_args  # noqa: E402
 
 args, field = parse_args(__doc__)
 ASSETS = PROJECT / "blender/assets" / field.icao
-OUT = field.vectors / "Models"
+OUT = field.models
 OUT.mkdir(parents=True, exist_ok=True)
 meta = json.loads(field.working("terrain_metadata.json").read_text(encoding="utf-8"))
 SIZE = 512
