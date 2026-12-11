@@ -140,14 +140,16 @@ The visualizations in this README were produced using offline Blender presentati
 
 ### Clone the Repository
 
-With repository access and [Git LFS](https://git-lfs.com/) installed:
+With repository access and [Git LFS](https://git-lfs.com/) installed, clone the [original project repository](https://github.com/HaydenDumm/Senior-Capstone-Boeing-Project):
 
 ```sh
 git lfs install
-git clone https://github.com/Zkbeyer/airfield-gis-pipeline.git
-cd airfield-gis-pipeline
+git clone https://github.com/HaydenDumm/Senior-Capstone-Boeing-Project.git
+cd Senior-Capstone-Boeing-Project
 git lfs pull
 ```
+
+Alternatively, clone an individual fork of the project.
 
 For an existing clone, run `git lfs pull` from the repository root. Keep the relative directory structure intact.
 
@@ -189,12 +191,28 @@ Reconstruction involves individual processing steps and manual validation.
 | [Modeling references](references/) | Reference materials used during development |
 | [Cinematic flythrough — MP4](showcase/airfields.mp4) | Downloadable offline Blender demonstration |
 
-## Acknowledgments & Licensing
+## Project Team
 
-Developed collaboratively by the University of Missouri Team Boeing senior capstone team, with sponsorship from The Boeing Company.
+Developed collaboratively by the University of Missouri senior capstone team, with sponsorship from The Boeing Company.
 
-Original repository: `HaydenDumm/Senior-Capstone-Boeing-Project`
+### Contributors
 
-Property of The Boeing Company. All rights reserved.
+| Team Member | GitHub |
+| --- | --- |
+| Zack Beyer | [@Zkbeyer](https://github.com/Zkbeyer) |
+| Hayden Dumm | [@HaydenDumm](https://github.com/HaydenDumm) |
+| Braeden Penrod | [@oRackzyy](https://github.com/oRackzyy) |
+| Kyle Blank | [@kcbhgh](https://github.com/kcbhgh) |
+| Luke Snyder | [@SnyderL2002](https://github.com/SnyderL2002) |
 
-The [license](LICENSE) requires written permission for copying, modification, distribution, or use and documents applicable third-party data terms, including [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+## Acknowledgments
+
+Special thanks to The Boeing Company for sponsoring the project and providing industry guidance, technical requirements, and simulation context throughout development.
+
+This project was completed as part of the University of Missouri's Senior Capstone program.
+
+## Licensing
+
+Copyright © 2026 The Boeing Company. All rights reserved.
+
+The [license](LICENSE) documents project ownership, distribution restrictions, and applicable third-party data terms, including [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
