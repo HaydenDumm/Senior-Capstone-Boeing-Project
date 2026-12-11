@@ -8,7 +8,7 @@ University of Missouri Senior Capstone · Sponsored by Boeing
 
 *St. Louis Lambert International — offline Blender visualization.*
 
-https://github.com/user-attachments/assets/928df11c-cf9b-4aae-83f7-ff594111ddcd
+https://github.com/user-attachments/assets/b26a0358-5252-421c-a1d4-ccfd25681ea6
 
 ## Overview
 
@@ -19,6 +19,7 @@ The project combines real-world aviation surveys, geographic datasets, terrain e
 Deliverables include geospatial datasets, QGIS projects, Blender environments, and a dedicated export mapped to Boeing’s data schema.
 
 ### Project at a Glance
+
 
 | Metric | Scope |
 | --- | --- |
