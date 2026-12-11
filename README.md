@@ -1,31 +1,33 @@
 # Airfield GIS Pipeline
 
-**From FAA runway surveys to three St. Louis airfields in 3D**
+**Transforming real-world geospatial data into 3D airfields for flight simulation**
 
 University of Missouri senior capstone · Sponsored by Boeing
 
 [![Lambert’s terminal arches and control tower overlooking the runway network, rendered offline in Blender](showcase/lambert.webp)](showcase/airfields.mp4)
 
-**[Watch the 30-second Blender flythrough](showcase/airfields.mp4)** · [GIS to 3D](#from-gis-to-3d) · [Open the project](#open-the-project)
+*St. Louis Lambert International, rendered offline in Blender after project handoff.* **[▶ Open the 30-second film (MP4)](showcase/airfields.mp4)**
 
-Our team built geospatial datasets and Blender environments for flight simulation at **St. Louis Lambert International (KSTL)**, **Spirit of St. Louis (KSUS)** and **Creve Coeur (1H0)**. We delivered a QGIS project, airfield layers, 3D scenes and a separate export mapped to Boeing’s data schema.
+## Project at a glance
 
-**About the visuals**
+| Scope | Handoff |
+| --- | --- |
+| Airfields | St. Louis Lambert International (KSTL), Spirit of St. Louis (KSUS) and Creve Coeur (1H0) |
+| Study radius | 15 nautical miles around each airfield |
+| GIS data | **8,162 records with geometry** out of 8,211 total records across **15 core layers** |
+| Stack | Python for spatial processing, QGIS and GeoPackage for map data, Blender for 3D environments |
 
-These are offline Blender renders made after handoff. Camera paths, atmospheric lighting, material adjustments and vegetation cleanup belong to the portfolio copies only. The night view pairs the team’s lights with its later pavement layers. The film contains no real-time simulator footage.
+## Zack Beyer’s engineering contribution
 
-## Engineering contribution
+Zack integrated the updated QGIS project and supporting GIS data for all three airfields. His contribution brought the airport vector layers, taxiway width measurements, layer catalog and Python processing and validation tools into the team handoff. [View Zack’s integration commit](https://github.com/Zkbeyer/airfield-gis-pipeline/commit/a77f0f467bc5d0ab4566c192beb805c3790daf32).
 
-[Zack Beyer integrated the updated QGIS project and supporting data](https://github.com/Zkbeyer/airfield-gis-pipeline/commit/a77f0f467bc5d0ab4566c192beb805c3790daf32), bringing together the three airfields’ vector layers, taxiway width measurements, layer catalog and Python processing and validation tools. The pipeline, models and lighting reflect the work of the full capstone team.
+## How the data moves
 
-| Core GeoPackage records | Lambert | Spirit | Creve Coeur | Total |
-| :--- | ---: | ---: | ---: | ---: |
-| Surfaces | 362 | 72 | 11 | 445 |
-| Marking lines and areas | 966 | 408 | 106 | 1,480 |
-| Lights and reference points | 4,645 | 1,558 | 83 | 6,286 |
-| **Records** | **5,973** | **2,038** | **200** | **8,211** |
+The capstone team delivered the QGIS project, airfield layers, Blender environments and a separate export mapped to Boeing’s data schema.
 
-These are direct row counts from [five core layers per field](gis/Team_Boeing_STL/St_Louis/Data/Culture/Airfields_Boeing/) at [the handoff commit](https://github.com/Zkbeyer/airfield-gis-pipeline/commit/15c0b515d7f7be9e78ef1e59a71c6aa91af7e4d5). Of those rows, **8,162 have geometry**. The [conversion notes](gis/Team_Boeing_STL/Boeing_Conversion/README.md) document the 49 rows excluded for missing geometry. The count excludes specialty layers and supersedes the earlier catalog totals for these five layers.
+![FAA surveys, OpenStreetMap and imagery feed Python and QGIS. GeoPackages supply Blender and a separate Boeing export. Terrain, buildings and vegetation enter Blender separately.](showcase/architecture.svg)
+
+The team stored vectors in WGS 84 and used UTM zone 15N for metric operations. Core features carry source, date, method, verification and notes fields. The [scene preparation script](gis/Team_Boeing_STL/_build/scene/prepare_team_surfaces.py) clips overlapping pavement, drapes it on terrain and places paint above it. The [Boeing export](gis/Team_Boeing_STL/_build/gis_layers/export_boeing_ig.py) instead maps GIS attributes and files to the sponsor’s layout.
 
 ## From GIS to 3D
 
@@ -42,13 +44,20 @@ The team compared ambiguous gaps with imagery and [cut grass areas back out of t
 - **Do the polygons fit together?** The team’s November 8, 2026 [coverage check](gis/Team_Boeing_STL/_build/check_coverage.py) flagged no overlaps or slivers at any field. Its thresholds include 1 m² for overlaps. Later surface edits postdate that check.
 - **Do the features match the source?** The team reported runway lengths within 1 ft of FAA NASR values. Imagery still showed some paint 3–10 ft along the runway from its nominal position.
 
-## How the data moves
+### Handoff record counts
 
-![FAA surveys, OpenStreetMap and imagery feed Python and QGIS. GeoPackages supply Blender and a separate Boeing export. Terrain, buildings and vegetation enter Blender separately.](showcase/architecture.svg)
+| Core GeoPackage records | Lambert | Spirit | Creve Coeur | Total |
+| :--- | ---: | ---: | ---: | ---: |
+| Surfaces | 362 | 72 | 11 | 445 |
+| Marking lines and areas | 966 | 408 | 106 | 1,480 |
+| Lights and reference points | 4,645 | 1,558 | 83 | 6,286 |
+| **Records** | **5,973** | **2,038** | **200** | **8,211** |
 
-The team stored vectors in WGS 84 and used UTM zone 15N for metric operations. Core features carry source, date, method, verification and notes fields. The [scene preparation script](gis/Team_Boeing_STL/_build/scene/prepare_team_surfaces.py) clips overlapping pavement, drapes it on terrain and places paint above it. The [Boeing export](gis/Team_Boeing_STL/_build/gis_layers/export_boeing_ig.py) instead maps GIS attributes and files to the sponsor’s layout.
+These are direct row counts from [five core layers per field](gis/Team_Boeing_STL/St_Louis/Data/Culture/Airfields_Boeing/) at [the handoff commit](https://github.com/Zkbeyer/airfield-gis-pipeline/commit/15c0b515d7f7be9e78ef1e59a71c6aa91af7e4d5). Of those rows, **8,162 have geometry**. The [conversion notes](gis/Team_Boeing_STL/Boeing_Conversion/README.md) document the 49 rows excluded for missing geometry. The count excludes specialty layers and supersedes the earlier catalog totals for these five layers.
 
 ## Three airfields in Blender
+
+The team’s airport scenes supplied the geometry for these post-handoff portfolio views. The presentation copies add camera paths, atmospheric lighting, material adjustments and selective vegetation cleanup. The offline night view pairs the team’s lights with its later pavement layers.
 
 | Spirit of St. Louis · KSUS | Creve Coeur · 1H0 |
 | --- | --- |
