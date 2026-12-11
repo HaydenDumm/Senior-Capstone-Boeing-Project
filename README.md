@@ -4,9 +4,11 @@
 
 University of Missouri senior capstone · Sponsored by Boeing
 
-[![Lambert’s terminal arches and control tower overlooking the runway network, rendered offline in Blender](showcase/lambert.webp)]([showcase/airfields.mp4](https://github.com/user-attachments/assets/928df11c-cf9b-4aae-83f7-ff594111ddcd))
+![Lambert’s terminal arches and control tower overlooking the runway network, rendered offline in Blender](showcase/lambert.webp)
 
-*St. Louis Lambert International, rendered offline in Blender after project handoff.* **[▶ Open the 30-second film (MP4)]([showcase/airfields.mp4](https://github.com/user-attachments/assets/928df11c-cf9b-4aae-83f7-ff594111ddcd))**
+*St. Louis Lambert International, rendered offline in Blender after project handoff.* 
+
+https://github.com/user-attachments/assets/928df11c-cf9b-4aae-83f7-ff594111ddcd
 
 ## Project at a glance
 
