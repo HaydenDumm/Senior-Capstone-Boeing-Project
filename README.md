@@ -16,6 +16,10 @@ Airfield GIS Pipeline reconstructs three St. Louis-area airfields and their surr
 
 Deliverables include GeoPackage datasets, a QGIS project, Blender scenes for each airfield, exported building models, and a dedicated export mapped to Boeing's image-generator data schema.
 
+## Simulation Videos
+
+https://drive.google.com/drive/folders/17DXAJneNzd4_r3IkcplHP98X8RZnjh4E?usp=drive_link
+
 ### Project at a Glance
 
 | Metric | Scope |
