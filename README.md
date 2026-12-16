@@ -18,7 +18,7 @@ Deliverables include GeoPackage datasets, a QGIS project, Blender scenes for eac
 
 ## Simulation Videos
 
-https://drive.google.com/drive/folders/17DXAJneNzd4_r3IkcplHP98X8RZnjh4E?usp=drive_link
+https://drive.google.com/drive/folders/17DXAJneNzd4_r3IkcplHP98X8RZnjh4E?usp=sharing
 
 ### Project at a Glance
 
